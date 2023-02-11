@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { IEntityStateMachineDefinition } from '@o8/core';
 import { createMachine } from 'xstate';
 

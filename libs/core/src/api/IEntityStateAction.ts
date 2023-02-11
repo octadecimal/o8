@@ -5,8 +5,8 @@ import { Runtime } from '../Runtime';
 import { IEntity } from './IEntity';
 import { IEntityStateMachine } from './IEntityStateMachine';
 
-export interface IEntityStateAction<TEvents extends EventObject = any> {
-  entity: IEntity;
+export interface IEntityStateAction<TEntity extends IEntity, TEvents extends EventObject = any> {
+  entity: TEntity;
   machine: IEntityStateMachine<TEvents>;
   runtime: Runtime;
 }

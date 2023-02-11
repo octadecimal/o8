@@ -1,7 +1,11 @@
 import { IEntityDefinition } from '@o8/core';
+import { ILonglostEntity } from '../../api/ILonglostEntity';
 import { LonglostSimpleTaskStateMachine, LonglostSimpleTaskStateMachineEvents } from '../../state/LonglostSimpleTaskStateMachine';
 
-export const LonglostStarbase: IEntityDefinition<LonglostSimpleTaskStateMachineEvents> = {
+type Entity = ILonglostEntity;
+type Events = LonglostSimpleTaskStateMachineEvents;
+
+export const LonglostStarbase: IEntityDefinition<Entity, Events> = {
   type: 'starbase',
   machine: LonglostSimpleTaskStateMachine,
   initialState: 'AcquireTask',
@@ -12,6 +16,8 @@ export const LonglostStarbase: IEntityDefinition<LonglostSimpleTaskStateMachineE
     },
 
     AcquiringTarget: action => {
+      // action.entity.
+
       console.log('Acquiring target...', action.entity);
       action.machine.send('TARGET_ACQUIRED');
     },
