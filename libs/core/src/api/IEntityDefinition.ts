@@ -9,5 +9,5 @@ export interface IEntityDefinition<TEntity extends IEntity = any, TEvents extend
   type: string;
   machine: IEntityStateMachineDefinition<TEvents>;
   initialState: string;
-  stateActions: Record<string, (action: IEntityStateAction<TEntity>) => void>;
+  stateActions: Record<string, (action: IEntityStateAction<TEntity, TEvents>) => void>;
 }

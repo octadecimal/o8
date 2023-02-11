@@ -1,11 +1,8 @@
 import { IEntityDefinition } from '@o8/core';
 import { ILonglostEntity } from '../../api/ILonglostEntity';
-import { LonglostSimpleTaskStateMachine, LonglostSimpleTaskStateMachineEvents } from '../../state/LonglostSimpleTaskStateMachine';
+import { LonglostSimpleTaskStateMachine, LonglostSimpleTaskStateMachineEvents as LonglostSimpleTaskEvents } from '../../state/LonglostSimpleTaskStateMachine';
 
-type Entity = ILonglostEntity;
-type Events = LonglostSimpleTaskStateMachineEvents;
-
-export const LonglostStarbase: IEntityDefinition<Entity, Events> = {
+export const LonglostStarbase: IEntityDefinition<ILonglostEntity, LonglostSimpleTaskEvents> = {
   type: 'starbase',
   machine: LonglostSimpleTaskStateMachine,
   initialState: 'AcquireTask',
