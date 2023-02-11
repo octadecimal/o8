@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { IEntityStateMachineDefinition, StateEventKeys } from '@o8/core';
+import { IEntityStateMachineDefinition } from '@o8/core';
 import { createMachine } from 'xstate';
 
 export type LonglostSimpleTaskStateMachineEvents = { type: 'TASK_ACQUIRED' | 'TASK_COMPLETED' };

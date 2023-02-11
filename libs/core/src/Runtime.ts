@@ -73,7 +73,7 @@ export class Runtime {
 
       // Validate state action exists for current entity state.
       if (!stateActions[currentState]) {
-        throw new Error(`State action does not exist for entity '${entity.id}': ${currentState}`);
+        throw new Error(`State action does not exist for entity '${entity.id}': ${currentState} \n ${JSON.stringify({ entity, definition }, null, 2)}`);
       }
 
       // Execute current entity state action.

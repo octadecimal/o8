@@ -4,6 +4,7 @@ import { LonglostSimpleTaskStateMachine, LonglostSimpleTaskStateMachineEvents as
 
 export const LonglostStarbase: IEntityDefinition<ILonglostEntity, LonglostSimpleTaskEvents> = {
   type: 'starbase',
+
   machine: LonglostSimpleTaskStateMachine,
   initialState: 'AcquireTask',
 
