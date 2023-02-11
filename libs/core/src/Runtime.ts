@@ -39,6 +39,8 @@ export class Runtime {
     this._entityMachines.set(id, machine);
 
     console.log('Entity created:', entity);
+
+    return entity as T;
   }
 
   public start() {
@@ -55,7 +57,7 @@ export class Runtime {
     }
 
     console.log();
-    console.log('[delta]', this._deltaTime);
+    console.log('[update]', this._time, this._deltaTime);
     console.log('----------------------------------------------------------');
 
     for (const entity of this._entities.values()) {

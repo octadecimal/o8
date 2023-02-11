@@ -6,7 +6,7 @@ export const LonglostAsteroid: IEntityDefinition<ILonglostEntity, LonglostResour
   type: 'asteroid',
 
   machine: LonglostResourceStateMachine,
-  initialState: 'AcquireTask',
+  initialState: 'Available',
 
   stateActions: {
     Available: action => {
