@@ -1,13 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { EventObject } from 'xstate';
-import { IEntity } from './IEntity';
-import { IEntityStateMachine } from './IEntityStateMachine';
+import { IEntityStateAction } from './IEntityStateAction';
 import { IEntityStateMachineDefinition } from './IEntityStateMachineDefinition';
 
 export interface IEntityDefinition<TEvents extends EventObject = any> {
   type: string;
   machine: IEntityStateMachineDefinition<TEvents>;
   initialState: string;
-  stateActions: Record<string, (entity: IEntity, machine: IEntityStateMachine<TEvents>) => void>;
+  stateActions: Record<string, (action: IEntityStateAction) => void>;
 }

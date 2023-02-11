@@ -1,1 +1,2 @@
-export * from './entities/starbase/starbase';
+export * from './api/ILonglostEntity';
+export * from './entities/starbase/LonglostStarbase';

@@ -43,7 +43,9 @@
     "apps/games/starfield/server/project.json": true,
     "apps/games/starfield/server/tsconfig.app.json": true,
     "apps/games/starfield/server/tsconfig.json": true,
-    "apps/games/starfield/server/webpack.config.js": true
+    "apps/games/starfield/server/webpack.config.js": true,
+    "dist": true,
+    "tmp": true
   },
   "hide-files.files": [
     "yarn.lock",
@@ -82,7 +84,10 @@
     "apps/games/starfield/server/project.json",
     "apps/games/starfield/server/tsconfig.app.json",
     "apps/games/starfield/server/tsconfig.json",
-    "apps/games/starfield/server/webpack.config.js"
+    "apps/games/starfield/server/webpack.config.js",
+    "dist",
+    "tmp"
   ],
-  "cSpell.words": ["xstate"]
+  "cSpell.words": ["xstate"],
+  "typescript.tsdk": "node_modules\\typescript\\lib"
 }

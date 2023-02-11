@@ -1,0 +1,24 @@
+import { IEntityDefinition } from '@o8/core';
+import { LonglostSimpleTaskStateMachine, LonglostSimpleTaskStateMachineEvents } from '../../state/LonglostSimpleTaskStateMachine';
+
+export const LonglostStarbase: IEntityDefinition<LonglostSimpleTaskStateMachineEvents> = {
+  type: 'starbase',
+  machine: LonglostSimpleTaskStateMachine,
+  initialState: 'AcquireTask',
+  stateActions: {
+    AcquiringTask: action => {
+      console.log('Acquiring task...', action.entity);
+      action.machine.send('TASK_ACQUIRED');
+    },
+
+    AcquiringTarget: action => {
+      console.log('Acquiring target...', action.entity);
+      action.machine.send('TARGET_ACQUIRED');
+    },
+
+    PerformAction: action => {
+      console.log('Performing action...', action.entity);
+      action.machine.send('ACTION_COMPLETED');
+    },
+  },
+};

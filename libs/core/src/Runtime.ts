@@ -13,18 +13,19 @@ export class Runtime {
     console.log('Entity registered:', definition);
   }
 
-  public createEntity(type: string | number) {
+  public createEntity<T extends IEntity = IEntity>(type: string | number, state?: Partial<T>) {
     // Get definition for entity type.
     const definition = this.getEntityDefinition(type);
 
     // Generate unique entity id.
-    const id = Math.random().toFixed(8);
+    const id = state?.id ?? Math.random().toFixed(8);
 
     // Create entity.
     const entity: IEntity = {
+      ...state,
       id,
       type,
-      currentState: definition.initialState,
+      currentState: state?.currentState ?? definition.initialState,
     };
 
     // Create entity state machine.
@@ -62,7 +63,7 @@ export class Runtime {
       }
 
       // Execute current entity state action.
-      stateActions[currentState](entity, machine);
+      stateActions[currentState]({ entity, machine, runtime: this });
     }
   }
 
