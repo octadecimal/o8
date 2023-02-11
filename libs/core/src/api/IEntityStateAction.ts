@@ -9,4 +9,6 @@ export interface IEntityStateAction<TEntity extends IEntity, TEvents extends Eve
   entity: TEntity;
   machine: IEntityStateMachine<TEvents>;
   runtime: Runtime;
+  time: number;
+  deltaTime: number;
 }

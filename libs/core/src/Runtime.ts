@@ -8,6 +8,9 @@ export class Runtime {
   private _entityDefinitions: Map<string | number, IEntityDefinition> = new Map();
   private _entityMachines: Map<string | number, IEntityStateMachine> = new Map();
 
+  private _time: number | undefined;
+  private _deltaTime: number | undefined;
+
   public registerEntity(definition: IEntityDefinition) {
     this._entityDefinitions.set(definition.type, definition);
     console.log('Entity registered:', definition);
@@ -44,6 +47,17 @@ export class Runtime {
   }
 
   private update() {
+    const time = this.updateTime();
+
+    if (!this._deltaTime) {
+      console.log('[skip] Establishing time...');
+      return;
+    }
+
+    console.log();
+    console.log('[delta]', this._deltaTime);
+    console.log('----------------------------------------------------------');
+
     for (const entity of this._entities.values()) {
       // Get current entity definition.
       const definition = this.getEntityDefinition(entity.type);
@@ -63,8 +77,20 @@ export class Runtime {
       }
 
       // Execute current entity state action.
-      stateActions[currentState]({ entity, machine, runtime: this });
+      stateActions[currentState]({ entity, machine, runtime: this, deltaTime: time.dt, time: time.now });
     }
+  }
+
+  private updateTime() {
+    const now = Date.now();
+
+    if (this._time) {
+      this._deltaTime = now - this._time;
+    }
+
+    this._time = now;
+
+    return { now: this._time, dt: this._deltaTime ?? 0 };
   }
 
   private getEntityDefinition(type: string | number): IEntityDefinition {

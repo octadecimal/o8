@@ -6,22 +6,15 @@ export const LonglostStarbase: IEntityDefinition<ILonglostEntity, LonglostSimple
   type: 'starbase',
   machine: LonglostSimpleTaskStateMachine,
   initialState: 'AcquireTask',
+
   stateActions: {
     AcquiringTask: action => {
-      console.log('Acquiring task...', action.entity);
+      console.log('Acquiring task...', action.entity.id);
       action.machine.send('TASK_ACQUIRED');
     },
-
-    AcquiringTarget: action => {
-      // action.entity.
-
-      console.log('Acquiring target...', action.entity);
-      action.machine.send('TARGET_ACQUIRED');
-    },
-
-    PerformAction: action => {
-      console.log('Performing action...', action.entity);
-      action.machine.send('ACTION_COMPLETED');
+    PerformingTask: action => {
+      console.log('Performing task...', action.entity.id);
+      action.machine.send('TASK_COMPLETED');
     },
   },
 };
