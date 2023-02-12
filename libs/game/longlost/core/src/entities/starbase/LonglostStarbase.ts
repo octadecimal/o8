@@ -13,13 +13,12 @@ export const LonglostStarbase: IEntityDefinition<ILonglostEntity, LonglostSimple
       // Always find asteroids.
       action.entity.preferredTask = 'FindAsteroid';
       action.entity.taskStartTime = action.time;
-      action.entity.taskFinishTime = action.time + 5000;
+      action.entity.taskFinishTime = action.time + Math.random() * 5000;
       action.machine.send('TASK_ACQUIRED');
     },
+
     PerformingTask: action => {
       if (action.time >= action.entity.taskFinishTime) {
-        console.log('Found an asteroid!');
-
         // Create asteroid.
         action.runtime.createEntity<ILonglostEntity>('asteroid', {
           x: 100,

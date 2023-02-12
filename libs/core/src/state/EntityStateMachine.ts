@@ -32,6 +32,5 @@ export class EntityStateMachine<TEvents extends EventObject> implements IEntityS
    */
   public send<TKeys extends StateEventKeys<TEvents>>(event: TKeys): void {
     this._interpreter.send(event as any);
-    console.log('SEND:', event);
   }
 }

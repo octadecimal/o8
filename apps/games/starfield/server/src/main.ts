@@ -22,14 +22,10 @@ runtime.start();
 //    - Finds an asteroid with no worker
 
 // --- Create initial entities.
-const starbase = runtime.createEntity<ILonglostEntity>('starbase', {
-  x: 100,
-  y: 300,
-});
-
-starbase.preferredTask = 'FindAsteroid';
-
-runtime.createEntity<ILonglostEntity>('asteroid', {
-  x: 100,
-  y: 300,
-});
+for (let i = 0; i < 10_000; i++) {
+  const starbase = runtime.createEntity<ILonglostEntity>('starbase', {
+    x: 100,
+    y: 300,
+    preferredTask: 'FindAsteroid',
+  });
+}
