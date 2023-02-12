@@ -45,7 +45,15 @@
     "apps/games/starfield/server/tsconfig.json": true,
     "apps/games/starfield/server/webpack.config.js": true,
     "dist": true,
-    "tmp": true
+    "tmp": true,
+    "apps/game/longlost/server/webpack.config.js": true,
+    "apps/game/longlost/server/.eslintrc.json": true,
+    "apps/game/longlost/server/Dockerfile": true,
+    "apps/game/longlost/server/jest.config.ts": true,
+    "apps/game/longlost/server/project.json": true,
+    "apps/game/longlost/server/tsconfig.app.json": true,
+    "apps/game/longlost/server/tsconfig.json": true,
+    "apps/game/longlost/server/tsconfig.spec.json": true
   },
   "hide-files.files": [
     "yarn.lock",
@@ -86,7 +94,15 @@
     "apps/games/starfield/server/tsconfig.json",
     "apps/games/starfield/server/webpack.config.js",
     "dist",
-    "tmp"
+    "tmp",
+    "apps/game/longlost/server/webpack.config.js",
+    "apps/game/longlost/server/.eslintrc.json",
+    "apps/game/longlost/server/Dockerfile",
+    "apps/game/longlost/server/jest.config.ts",
+    "apps/game/longlost/server/project.json",
+    "apps/game/longlost/server/tsconfig.app.json",
+    "apps/game/longlost/server/tsconfig.json",
+    "apps/game/longlost/server/tsconfig.spec.json"
   ],
   "cSpell.words": ["xstate"],
   "typescript.tsdk": "node_modules\\typescript\\lib"
