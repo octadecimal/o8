@@ -1,5 +1,4 @@
-import { IStateMachineConfig } from '@o8/core';
-import { IStateMachine } from 'libs/core/src/api/IStateMachine';
+import { IStateMachine, IStateMachineDefinition } from '@o8/core';
 
 // prettier-ignore
 type States = 
@@ -16,7 +15,7 @@ export interface ILonglostEntityStateMachine extends IStateMachine<States, Event
   events: Events;
 }
 
-export const LonglostEntityStateMachineConfig: IStateMachineConfig<States, Events> = {
+export const LonglostEntityStateMachine: IStateMachineDefinition<States, Events> = {
   id: 'LonglostEntityStateMachine',
   initialState: 'AcquiringTask',
   states: {

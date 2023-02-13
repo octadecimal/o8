@@ -1,9 +1,9 @@
 import { IEntityDefinition, Runtime } from '@o8/core';
-import { ILonglostEntityStateMachine, LonglostEntityStateMachineConfig } from '@o8/game/longlost/core';
+import { ILonglostEntityStateMachine, LonglostEntityStateMachine } from '@o8/game/longlost/core';
 
 const starbase: IEntityDefinition<ILonglostEntityStateMachine> = {
   type: 'starbase',
-  machine: LonglostEntityStateMachineConfig,
+  machine: LonglostEntityStateMachine,
   actions: {
     AcquiringTask: action => {
       action.send('TASK_ACQUIRED');
@@ -16,4 +16,4 @@ const starbase: IEntityDefinition<ILonglostEntityStateMachine> = {
 
 const runtime = new Runtime();
 
-runtime.registerStateMachine(LonglostEntityStateMachineConfig);
+runtime.registerStateMachine(LonglostEntityStateMachine);

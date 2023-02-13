@@ -1,4 +1,4 @@
-import { IStateMachineConfig } from '../api/IStateMachineConfig';
+import { IStateMachineDefinition } from '../api/IStateMachineDefinition';
 
 /**
  * A simple state machine which handles state transitions from passed events.
@@ -10,13 +10,13 @@ export class StateMachine<TStates extends PropertyKey, TEvents extends PropertyK
   public currentState: TStates;
 
   // State machine configuration.
-  private _config: IStateMachineConfig<TStates, TEvents>;
+  private _config: IStateMachineDefinition<TStates, TEvents>;
 
   /**
    * Constructor.
    * @param config State machine configuration.
    */
-  public constructor(config: IStateMachineConfig<TStates, TEvents>) {
+  public constructor(config: IStateMachineDefinition<TStates, TEvents>) {
     this._config = config;
     this.currentState = config.initialState;
   }

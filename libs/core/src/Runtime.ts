@@ -1,12 +1,12 @@
 import invariant from 'ts-invariant';
-import { IStateMachineConfig } from './api/IStateMachineConfig';
+import { IStateMachineDefinition } from './api/IStateMachineDefinition';
 
 export class Runtime {
-  private _machines: Map<PropertyKey, IStateMachineConfig> = new Map();
+  private _machines: Map<PropertyKey, IStateMachineDefinition> = new Map();
 
   public constructor() {}
 
-  public registerStateMachine(machine: IStateMachineConfig) {
+  public registerStateMachine(machine: IStateMachineDefinition) {
     this._machines.set(machine.id, machine);
   }
 
@@ -19,7 +19,7 @@ export class Runtime {
     this.handleEvent(event, machine.states);
   }
 
-  private getStateMachine(id: PropertyKey): IStateMachineConfig {
+  private getStateMachine(id: PropertyKey): IStateMachineDefinition {
     const machine = this._machines.get(id);
     invariant(machine, `State machine not found: ${id.toString()}`);
     return machine;
