@@ -2,6 +2,7 @@
 import invariant from 'ts-invariant';
 import { IEntity } from './api/IEntity';
 import { IEntityDefinition } from './api/IEntityDefinition';
+import { IRuntimeConfig } from './api/IRuntimeConfig';
 import { IStateMachineDefinition } from './api/IStateMachineDefinition';
 
 /**
@@ -22,8 +23,14 @@ export class Runtime {
   /**
    * Constructor.
    */
-  public constructor() {
-    //
+  public constructor(config: IRuntimeConfig) {
+    for (const machine of config.machines) {
+      this.registerStateMachine(machine);
+    }
+
+    for (const entity of config.entities) {
+      this.registerEntity(entity());
+    }
   }
 
   /**
@@ -40,6 +47,7 @@ export class Runtime {
    * @param definition State machine definition to be registered.
    */
   public registerStateMachine(definition: IStateMachineDefinition) {
+    console.log('[runtime] Register state machine:', definition);
     this._machines.set(definition.type, definition);
   }
 
@@ -48,6 +56,7 @@ export class Runtime {
    * @param definition Entity definition to be registered.
    */
   public registerEntity(definition: IEntityDefinition) {
+    console.log('[runtime] Register entity:', definition);
     this._entityDefinitions.set(definition.type, definition);
   }
 
@@ -86,6 +95,7 @@ export class Runtime {
    * Starts the runtime.
    */
   public start(): void {
+    console.log('[ runtime ] Started.');
     setInterval(this.update.bind(this), 1000);
   }
 
@@ -113,7 +123,7 @@ export class Runtime {
       if (machineDefinition.states[stateName].on?.[event]) {
         entity.state = machineDefinition.states[stateName].on?.[event];
         this.onEntityUpdated?.(entity);
-        console.log(event, entity.id, entity);
+        console.log(event, '->', entity.state, entity.id, entity);
         return;
       }
     }

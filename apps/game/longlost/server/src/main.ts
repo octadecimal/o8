@@ -1,15 +1,11 @@
 import { Runtime } from '@o8/core';
-import { LonglostEntityStateMachine, LonglostStarbase, LonglostWanderer } from '@o8/game/longlost/core';
+import { configure } from '@o8/game/longlost/core';
+
+// Register game.
+const config = configure();
 
 // Create runtime.
-const runtime = new Runtime();
-
-// Register state machines.
-runtime.registerStateMachine(LonglostEntityStateMachine);
-
-// Register entities.
-runtime.registerEntity(LonglostStarbase());
-runtime.registerEntity(LonglostWanderer());
+const runtime = new Runtime(config);
 
 // Start runtime.
 runtime.start();

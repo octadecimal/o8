@@ -61,7 +61,17 @@
     "libs/engine/README.md": true,
     "libs/engine/tsconfig.json": true,
     "libs/engine/tsconfig.lib.json": true,
-    "libs/engine/tsconfig.spec.json": true
+    "libs/engine/tsconfig.spec.json": true,
+    "apps/game/longlost/client/webpack.config.js": true,
+    "apps/game/longlost/client/.babelrc": true,
+    "apps/game/longlost/client/.eslintrc.json": true,
+    "apps/game/longlost/client/jest.config.ts": true,
+    "apps/game/longlost/client/project.json": true,
+    "apps/game/longlost/client/tsconfig.app.json": true,
+    "apps/game/longlost/client/tsconfig.json": true,
+    "apps/game/longlost/client/tsconfig.spec.json": true,
+    "apps/game/longlost/client/src/favicon.ico": true,
+    "babel.config.json": true
   },
   "hide-files.files": [
     "yarn.lock",
@@ -118,7 +128,17 @@
     "libs/engine/README.md",
     "libs/engine/tsconfig.json",
     "libs/engine/tsconfig.lib.json",
-    "libs/engine/tsconfig.spec.json"
+    "libs/engine/tsconfig.spec.json",
+    "apps/game/longlost/client/webpack.config.js",
+    "apps/game/longlost/client/.babelrc",
+    "apps/game/longlost/client/.eslintrc.json",
+    "apps/game/longlost/client/jest.config.ts",
+    "apps/game/longlost/client/project.json",
+    "apps/game/longlost/client/tsconfig.app.json",
+    "apps/game/longlost/client/tsconfig.json",
+    "apps/game/longlost/client/tsconfig.spec.json",
+    "apps/game/longlost/client/src/favicon.ico",
+    "babel.config.json"
   ],
   "cSpell.words": ["xstate"],
   "typescript.tsdk": "node_modules\\typescript\\lib"

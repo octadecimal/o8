@@ -1,4 +1,4 @@
-import { IEntity, Runtime } from '@o8/core';
+import { IEntity, IRuntimeConfig, Runtime } from '@o8/core';
 import { IBridge } from '../api/IBridge';
 
 /**
@@ -13,9 +13,12 @@ export class StandaloneBridge implements IBridge {
   /**
    * Constructor.
    */
-  public constructor() {
-    this._runtime = new Runtime();
+  public constructor(config: IRuntimeConfig) {
+    this._runtime = new Runtime(config);
     this._runtime.onEntityCreated = this.onEntityCreated;
     this._runtime.onEntityUpdated = this.onEntityUpdated;
+    this._runtime.start();
+
+    this._runtime.createEntity('wanderer');
   }
 }
