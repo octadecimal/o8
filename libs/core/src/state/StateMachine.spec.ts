@@ -1,4 +1,4 @@
-import { IStateMachineConfig, StateMachine } from '@o8/core';
+import { IStateMachineDefinition, StateMachine } from '@o8/core';
 
 describe('StateMachine', () => {
   // prettier-ignore
@@ -12,7 +12,7 @@ describe('StateMachine', () => {
   | 'TURN_ON'
   | 'UNPLUG'
 
-  const config: IStateMachineConfig<EntityStates, EntityEvents> = {
+  const config: IStateMachineDefinition<EntityStates, EntityEvents> = {
     id: 'test',
     initialState: 'PoweredOff',
     on: {
@@ -40,35 +40,35 @@ describe('StateMachine', () => {
 
   it('should transition from state events', () => {
     // Initial state.
-    expect(machine.currentState).toBe('POWERED_OFF');
+    expect(machine.currentState).toBe('PoweredOff');
 
     // Power on.
     machine.send('TURN_ON');
-    expect(machine.currentState).toBe('POWERED_ON');
+    expect(machine.currentState).toBe('PoweredOn');
 
     // Power on.
     machine.send('TURN_ON');
-    expect(machine.currentState).toBe('POWERED_ON');
+    expect(machine.currentState).toBe('PoweredOn');
 
     // Power off.
     machine.send('TURN_OFF');
-    expect(machine.currentState).toBe('POWERED_OFF');
+    expect(machine.currentState).toBe('PoweredOff');
 
     // Power off.
     machine.send('TURN_OFF');
-    expect(machine.currentState).toBe('POWERED_OFF');
+    expect(machine.currentState).toBe('PoweredOff');
   });
 
   it('should transition from global events', () => {
     // Initial state.
-    expect(machine.currentState).toBe('POWERED_OFF');
+    expect(machine.currentState).toBe('PoweredOff');
 
     // Power on.
     machine.send('TURN_ON');
-    expect(machine.currentState).toBe('POWERED_ON');
+    expect(machine.currentState).toBe('PoweredOn');
 
     // Disconnect.
     machine.send('UNPLUG');
-    expect(machine.currentState).toBe('POWERED_OFF');
+    expect(machine.currentState).toBe('PoweredOff');
   });
 });
