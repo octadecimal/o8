@@ -13,7 +13,7 @@ describe('StateMachine', () => {
   | 'UNPLUG'
 
   const config: IStateMachineDefinition<EntityStates, EntityEvents> = {
-    id: 'test',
+    type: 'test',
     initialState: 'PoweredOff',
     on: {
       UNPLUG: 'PoweredOff',

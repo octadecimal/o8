@@ -16,7 +16,7 @@ export interface ILonglostEntityStateMachine extends IStateMachine<States, Event
 }
 
 export const LonglostEntityStateMachine: IStateMachineDefinition<States, Events> = {
-  id: 'LonglostEntityStateMachine',
+  type: 'LonglostEntityStateMachine',
   initialState: 'AcquiringTask',
   states: {
     AcquiringTask: {
