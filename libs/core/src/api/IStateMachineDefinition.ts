@@ -10,7 +10,7 @@ export interface IStateMachineDefinition<TStates extends PropertyKey = PropertyK
   /**
    * The initial state the state machine should enter.
    */
-  initialState: TStates;
+  // initialState: TStates; // NOTE: Removed, entities should define their own initial state, I think.
 
   /**
    * Optional global transitions that can be invoked regardless of current state.

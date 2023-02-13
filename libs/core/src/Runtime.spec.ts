@@ -17,7 +17,6 @@ type EntityEvents =
 const getSimpleStateMachineDefinition = () => {
   const definition: IStateMachineDefinition<EntityStates, EntityEvents> = {
     type: 'test-machine',
-    initialState: 'PoweredOff',
     on: {
       UNPLUG: 'PoweredOff',
     },
