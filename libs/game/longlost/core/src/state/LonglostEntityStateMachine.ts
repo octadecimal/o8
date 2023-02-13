@@ -20,7 +20,7 @@ export const LonglostEntityStateMachine: IStateMachineDefinition<States, Events>
   states: {
     AcquiringTask: {
       on: {
-        TASK_ACQUIRED: 'AcquiringTask',
+        TASK_ACQUIRED: 'AcquiringTarget',
       },
     },
     AcquiringTarget: {

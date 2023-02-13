@@ -59,7 +59,7 @@ describe('Runtime', () => {
     runtime.destroy();
   });
 
-  describe('states', () => {
+  describe('entities', () => {
     let entity: IEntity;
 
     beforeEach(() => {
@@ -75,8 +75,33 @@ describe('Runtime', () => {
       entity = runtime.createEntity('test-entity');
     });
 
+    it('should have an id', () => {
+      expect(entity.id).toBeDefined();
+    });
+
+    it('should have a type', () => {
+      expect(entity.type).toBe('test-entity');
+    });
+
     it('should have correct initial state', () => {
       expect(entity.state).toBe('PoweredOff');
+    });
+  });
+
+  describe('state', () => {
+    let entity: IEntity;
+
+    beforeEach(() => {
+      // Create machine definition.
+      const machineDefinition = getSimpleStateMachineDefinition();
+      runtime.registerStateMachine(machineDefinition);
+
+      // Create entity definition.
+      const entityDefinition = getSimpleEntityDefinition(machineDefinition);
+      runtime.registerEntity(entityDefinition);
+
+      // Create entity.
+      entity = runtime.createEntity('test-entity');
     });
 
     it('should handle state events', () => {
@@ -104,8 +129,5 @@ describe('Runtime', () => {
       runtime.sendEvent<EntityEvents>(entity.id, 'UNPLUG');
       expect(entity.state).toBe('PoweredOff');
     });
-  });
-  describe('entities', () => {
-    //
   });
 });

@@ -1,3 +1,4 @@
+import { nanoid } from 'nanoid';
 import invariant from 'ts-invariant';
 import { IEntity } from './api/IEntity';
 import { IEntityDefinition } from './api/IEntityDefinition';
@@ -12,6 +13,8 @@ export class Runtime {
   private _machines: Map<PropertyKey, IStateMachineDefinition> = new Map();
   private _entities: Map<PropertyKey, IEntity> = new Map();
   private _entityDefinitions: Map<PropertyKey, IEntityDefinition> = new Map();
+  private _time: number | undefined;
+  private _deltaTime: number | undefined;
 
   /**
    * Constructor.
@@ -52,7 +55,8 @@ export class Runtime {
    */
   public createEntity(type: PropertyKey, initialState?: IEntity) {
     const definition = this.getEntityDefinition(type);
-    const id = Math.random().toFixed();
+    // const id = this._entities.size + 1;
+    const id = nanoid();
 
     const entity: IEntity = {
       id,
@@ -70,7 +74,7 @@ export class Runtime {
    * Starts the runtime.
    */
   public start(): void {
-    //
+    setInterval(this.update.bind(this), 100);
   }
 
   /**
@@ -98,6 +102,53 @@ export class Runtime {
         return;
       }
     }
+  }
+
+  /**
+   * Update tick.
+   */
+  private update() {
+    // Update time.
+    this.updateTime();
+
+    // If a deltaTime has not yet been established, skip this frame.
+    if (!this._deltaTime) {
+      return;
+    }
+
+    console.log(this._deltaTime);
+
+    // Update all entities.
+    for (const entity of this._entities.values()) {
+      const definition = this.getEntityDefinition(entity.type);
+
+      // Call entity state action.
+      definition.actions[entity.state]({
+        entity,
+        send: (event: PropertyKey) => {
+          this.sendEvent(entity.id, event);
+        },
+      });
+    }
+  }
+
+  /**
+   * Updates time for the current tick.
+   */
+  private updateTime() {
+    // Get current time.
+    const now = Date.now();
+
+    // If time has been established, calculate delta time.
+    if (this._time) {
+      this._deltaTime = now - this._time;
+    }
+
+    // Save current time.
+    this._time = now;
+
+    // Return time information.
+    return { now: this._time, dt: this._deltaTime ?? 0 };
   }
 
   /**

@@ -10,7 +10,7 @@ const Starbase: IEntityDefinition<ILonglostEntity, ILonglostEntityStateMachine> 
       action.send('TASK_ACQUIRED');
     },
     AcquiringTarget: action => {
-      action.send('TASK_ACQUIRED');
+      action.send('TARGET_ACQUIRED');
     },
   },
 };
@@ -26,3 +26,8 @@ runtime.registerEntity(Starbase);
 
 // Start runtime.
 runtime.start();
+
+// Create initial test entities.
+for (let i = 0; i < 100_000; i++) {
+  runtime.createEntity('starbase');
+}
