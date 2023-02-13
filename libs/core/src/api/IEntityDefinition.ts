@@ -1,11 +1,9 @@
-import { StateMachine } from 'xstate';
-import { EntityId } from './EntityId';
-import { IEntity } from './IEntity';
-import { EntityStateAction } from './IEntityStateActions';
+import { IStateMachine } from './IStateMachine';
+import { IStateMachineAction } from './IStateMachineAction';
+import { IStateMachineConfig } from './IStateMachineConfig';
 
-export interface IEntityDefinition<TEntity extends IEntity = any, TMachine extends StateMachine<any, any, any> = any> {
-  type: EntityId;
-  createStateMachine: () => TMachine;
-  initialState: string;
-  stateActions: Record<string, EntityStateAction<TEntity>>;
+export interface IEntityDefinition<TMachine extends IStateMachine> {
+  type: PropertyKey;
+  machine: IStateMachineConfig<TMachine['states'], TMachine['events']>;
+  actions: Record<TMachine['states'], (action: IStateMachineAction<TMachine>) => void>;
 }

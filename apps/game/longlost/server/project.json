@@ -5,23 +5,14 @@
   "projectType": "application",
   "targets": {
     "build": {
-      "executor": "@nrwl/webpack:webpack",
+      "executor": "@nrwl/esbuild:esbuild",
       "outputs": ["{options.outputPath}"],
       "options": {
-        "target": "node",
-        "compiler": "tsc",
         "outputPath": "dist/apps/game/longlost/server",
+        "format": ["cjs"],
         "main": "apps/game/longlost/server/src/main.ts",
         "tsConfig": "apps/game/longlost/server/tsconfig.app.json",
-        "assets": ["apps/game/longlost/server/src/assets"],
-        "webpackConfig": "apps/game/longlost/server/webpack.config.js"
-      },
-      "configurations": {
-        "production": {
-          "optimization": true,
-          "extractLicenses": true,
-          "inspect": false
-        }
+        "assets": ["apps/game/longlost/server/src/assets"]
       }
     },
     "serve": {
@@ -54,13 +45,6 @@
           "ci": true,
           "codeCoverage": true
         }
-      }
-    },
-    "docker-build": {
-      "dependsOn": ["build"],
-      "executor": "nx:run-commands",
-      "options": {
-        "commands": ["docker build -f apps/game/longlost/server/Dockerfile ."]
       }
     }
   },
