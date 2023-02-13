@@ -11,6 +11,11 @@ export interface IStateMachineAction<TEntity extends IEntity, TMachine extends I
   entity: TEntity;
 
   /**
+   * Delta time since last frame update.
+   */
+  deltaTime: number;
+
+  /**
    * A callback which can be used to send an even to the state machine
    * associated with the current entity.
    */

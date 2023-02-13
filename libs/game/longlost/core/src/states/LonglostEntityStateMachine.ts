@@ -4,11 +4,18 @@ import { IStateMachine, IStateMachineDefinition } from '@o8/core';
 type States = 
   | "AcquiringTask"
   | "AcquiringTarget"
+  | "ApproachingTarget"
+  | "ChargingAction"
+  | "PerformingAction"
 
 // prettier-ignore
 type Events =
   | 'TASK_ACQUIRED'
   | 'TARGET_ACQUIRED'
+  | 'TARGET_REACHED'
+  | 'ACTION_CHARGED'
+  | 'ACTION_PERFORMED'
+  | 'TARGET_INVALIDATED'
 
 export interface ILonglostEntityStateMachine extends IStateMachine<States, Events> {
   states: States;
@@ -17,6 +24,9 @@ export interface ILonglostEntityStateMachine extends IStateMachine<States, Event
 
 export const LonglostEntityStateMachine: IStateMachineDefinition<States, Events> = {
   type: 'LonglostEntityStateMachine',
+  on: {
+    TARGET_INVALIDATED: 'AcquiringTask',
+  },
   states: {
     AcquiringTask: {
       on: {
@@ -25,7 +35,22 @@ export const LonglostEntityStateMachine: IStateMachineDefinition<States, Events>
     },
     AcquiringTarget: {
       on: {
-        TARGET_ACQUIRED: 'AcquiringTask',
+        TARGET_ACQUIRED: 'ApproachingTarget',
+      },
+    },
+    ApproachingTarget: {
+      on: {
+        TARGET_REACHED: 'ChargingAction',
+      },
+    },
+    ChargingAction: {
+      on: {
+        ACTION_CHARGED: 'PerformingAction',
+      },
+    },
+    PerformingAction: {
+      on: {
+        ACTION_PERFORMED: 'ChargingAction',
       },
     },
   },

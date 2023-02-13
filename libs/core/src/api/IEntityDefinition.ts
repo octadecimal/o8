@@ -24,6 +24,11 @@ export interface IEntityDefinition<TEntity extends IEntity = any, TMachine exten
   initialState: TMachine['states'];
 
   /**
+   * Defaults
+   */
+  defaults: Partial<TEntity>;
+
+  /**
    * The state actions which are called during the lifetime of a particular
    * state on this entity.
    */

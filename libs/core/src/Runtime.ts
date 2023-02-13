@@ -1,4 +1,4 @@
-import { nanoid } from 'nanoid';
+// import { nanoid } from 'nanoid';
 import invariant from 'ts-invariant';
 import { IEntity } from './api/IEntity';
 import { IEntityDefinition } from './api/IEntityDefinition';
@@ -55,13 +55,14 @@ export class Runtime {
    */
   public createEntity(type: PropertyKey, initialState?: IEntity) {
     const definition = this.getEntityDefinition(type);
-    // const id = this._entities.size + 1;
-    const id = nanoid();
+    const id = this._entities.size + 1;
+    // const id = nanoid();
 
     const entity: IEntity = {
       id,
       type,
       state: definition.initialState,
+      ...definition.defaults,
       ...initialState,
     };
 
@@ -74,7 +75,7 @@ export class Runtime {
    * Starts the runtime.
    */
   public start(): void {
-    setInterval(this.update.bind(this), 100);
+    setInterval(this.update.bind(this), 1000);
   }
 
   /**
@@ -99,6 +100,7 @@ export class Runtime {
     for (const stateName of Object.keys(machineDefinition.states)) {
       if (machineDefinition.states[stateName].on?.[event]) {
         entity.state = machineDefinition.states[stateName].on?.[event];
+        console.log(entity.id, entity.state);
         return;
       }
     }
@@ -108,6 +110,8 @@ export class Runtime {
    * Update tick.
    */
   private update() {
+    console.log();
+
     // Update time.
     this.updateTime();
 
@@ -116,8 +120,6 @@ export class Runtime {
       return;
     }
 
-    console.log(this._deltaTime);
-
     // Update all entities.
     for (const entity of this._entities.values()) {
       const definition = this.getEntityDefinition(entity.type);
@@ -125,6 +127,7 @@ export class Runtime {
       // Call entity state action.
       definition.actions[entity.state]({
         entity,
+        deltaTime: this._deltaTime,
         send: (event: PropertyKey) => {
           this.sendEvent(entity.id, event);
         },

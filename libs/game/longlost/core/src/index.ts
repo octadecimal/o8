@@ -1,2 +1,4 @@
 export * from './api/ILonglostEntity';
-export * from './state/LonglostEntityStateMachine';
+export * from './entities/LonglostStarbase';
+export * from './entities/LonglostWanderer';
+export * from './states/LonglostEntityStateMachine';

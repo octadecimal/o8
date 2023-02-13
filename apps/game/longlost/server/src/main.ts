@@ -1,19 +1,5 @@
-import { IEntityDefinition, Runtime } from '@o8/core';
-import { ILonglostEntity, ILonglostEntityStateMachine, LonglostEntityStateMachine } from '@o8/game/longlost/core';
-
-const Starbase: IEntityDefinition<ILonglostEntity, ILonglostEntityStateMachine> = {
-  type: 'starbase',
-  machine: LonglostEntityStateMachine,
-  initialState: 'AcquiringTask',
-  actions: {
-    AcquiringTask: action => {
-      action.send('TASK_ACQUIRED');
-    },
-    AcquiringTarget: action => {
-      action.send('TARGET_ACQUIRED');
-    },
-  },
-};
+import { Runtime } from '@o8/core';
+import { LonglostEntityStateMachine, LonglostStarbase, LonglostWanderer } from '@o8/game/longlost/core';
 
 // Create runtime.
 const runtime = new Runtime();
@@ -22,12 +8,14 @@ const runtime = new Runtime();
 runtime.registerStateMachine(LonglostEntityStateMachine);
 
 // Register entities.
-runtime.registerEntity(Starbase);
+runtime.registerEntity(LonglostStarbase());
+runtime.registerEntity(LonglostWanderer());
 
 // Start runtime.
 runtime.start();
 
 // Create initial test entities.
-for (let i = 0; i < 100_000; i++) {
-  runtime.createEntity('starbase');
+for (let i = 0; i < 9; i++) {
+  // runtime.createEntity('starbase');
+  runtime.createEntity('wanderer');
 }
