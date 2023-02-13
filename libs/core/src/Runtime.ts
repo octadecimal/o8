@@ -10,6 +10,9 @@ import { IStateMachineDefinition } from './api/IStateMachineDefinition';
  * on a server for multiplayer games.
  */
 export class Runtime {
+  public onEntityCreated?: (entity: IEntity) => void;
+  public onEntityUpdated?: (entity: IEntity) => void;
+
   private _machines: Map<PropertyKey, IStateMachineDefinition> = new Map();
   private _entities: Map<PropertyKey, IEntity> = new Map();
   private _entityDefinitions: Map<PropertyKey, IEntityDefinition> = new Map();
@@ -54,10 +57,14 @@ export class Runtime {
    * @param initialState Initial state of entity, useful for re-loading an entity.
    */
   public createEntity(type: PropertyKey, initialState?: IEntity) {
+    // Get entity definition.
     const definition = this.getEntityDefinition(type);
+
+    // Generate entity id.
     const id = this._entities.size + 1;
     // const id = nanoid();
 
+    // Create entity.
     const entity: IEntity = {
       id,
       type,
@@ -66,7 +73,11 @@ export class Runtime {
       ...initialState,
     };
 
+    // Save entity.
     this._entities.set(id, entity);
+
+    // Notify.
+    this.onEntityCreated?.(entity);
 
     return entity;
   }
@@ -92,6 +103,7 @@ export class Runtime {
     if (machineDefinition.on) {
       if (machineDefinition.on[event]) {
         entity.state = machineDefinition.on[event];
+        this.onEntityUpdated?.(entity);
         return;
       }
     }
@@ -100,7 +112,8 @@ export class Runtime {
     for (const stateName of Object.keys(machineDefinition.states)) {
       if (machineDefinition.states[stateName].on?.[event]) {
         entity.state = machineDefinition.states[stateName].on?.[event];
-        console.log(entity.id, entity.state);
+        this.onEntityUpdated?.(entity);
+        console.log(event, entity.id, entity);
         return;
       }
     }
@@ -110,6 +123,8 @@ export class Runtime {
    * Update tick.
    */
   private update() {
+    console.log();
+    console.log('--------------------------------------------------------------');
     console.log();
 
     // Update time.

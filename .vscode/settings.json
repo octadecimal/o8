@@ -53,7 +53,15 @@
     "apps/game/longlost/server/project.json": true,
     "apps/game/longlost/server/tsconfig.app.json": true,
     "apps/game/longlost/server/tsconfig.json": true,
-    "apps/game/longlost/server/tsconfig.spec.json": true
+    "apps/game/longlost/server/tsconfig.spec.json": true,
+    "libs/engine/.babelrc": true,
+    "libs/engine/.eslintrc.json": true,
+    "libs/engine/jest.config.ts": true,
+    "libs/engine/project.json": true,
+    "libs/engine/README.md": true,
+    "libs/engine/tsconfig.json": true,
+    "libs/engine/tsconfig.lib.json": true,
+    "libs/engine/tsconfig.spec.json": true
   },
   "hide-files.files": [
     "yarn.lock",
@@ -102,7 +110,15 @@
     "apps/game/longlost/server/project.json",
     "apps/game/longlost/server/tsconfig.app.json",
     "apps/game/longlost/server/tsconfig.json",
-    "apps/game/longlost/server/tsconfig.spec.json"
+    "apps/game/longlost/server/tsconfig.spec.json",
+    "libs/engine/.babelrc",
+    "libs/engine/.eslintrc.json",
+    "libs/engine/jest.config.ts",
+    "libs/engine/project.json",
+    "libs/engine/README.md",
+    "libs/engine/tsconfig.json",
+    "libs/engine/tsconfig.lib.json",
+    "libs/engine/tsconfig.spec.json"
   ],
   "cSpell.words": ["xstate"],
   "typescript.tsdk": "node_modules\\typescript\\lib"
