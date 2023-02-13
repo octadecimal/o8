@@ -1,119 +1,183 @@
+import { nanoid } from 'nanoid';
+import invariant from 'ts-invariant';
 import { IEntity } from './api/IEntity';
 import { IEntityDefinition } from './api/IEntityDefinition';
-import { IEntityStateMachine } from './api/IEntityStateMachine';
-import { EntityStateMachine } from './state/EntityStateMachine';
+import { IStateMachineDefinition } from './api/IStateMachineDefinition';
 
+/**
+ * The o8 runtime, which manages all entities and their states. The runtime
+ * allows for game logic to be managed locally for single player games, or
+ * on a server for multiplayer games.
+ */
 export class Runtime {
-  private _entities: Map<string | number, IEntity> = new Map();
-  private _entityDefinitions: Map<string | number, IEntityDefinition> = new Map();
-  private _entityMachines: Map<string | number, IEntityStateMachine> = new Map();
-
+  private _machines: Map<PropertyKey, IStateMachineDefinition> = new Map();
+  private _entities: Map<PropertyKey, IEntity> = new Map();
+  private _entityDefinitions: Map<PropertyKey, IEntityDefinition> = new Map();
   private _time: number | undefined;
   private _deltaTime: number | undefined;
 
+  /**
+   * Constructor.
+   */
+  public constructor() {
+    //
+  }
+
+  /**
+   * Destructor.
+   */
+  public destroy() {
+    (this._machines as unknown) = undefined;
+    (this._entities as unknown) = undefined;
+    (this._entityDefinitions as unknown) = undefined;
+  }
+
+  /**
+   * Registers a state machine definition.
+   * @param definition State machine definition to be registered.
+   */
+  public registerStateMachine(definition: IStateMachineDefinition) {
+    this._machines.set(definition.type, definition);
+  }
+
+  /**
+   * Registers an entity definition.
+   * @param definition Entity definition to be registered.
+   */
   public registerEntity(definition: IEntityDefinition) {
     this._entityDefinitions.set(definition.type, definition);
-    console.log('Entity registered:', definition);
   }
 
-  public createEntity<T extends IEntity = IEntity>(type: string | number, state?: Partial<T>) {
-    // Get definition for entity type.
+  /**
+   * Creates an entity by type.
+   * @param type Entity definition type to be create entity from.
+   * @param initialState Initial state of entity, useful for re-loading an entity.
+   */
+  public createEntity(type: PropertyKey, initialState?: IEntity) {
     const definition = this.getEntityDefinition(type);
+    // const id = this._entities.size + 1;
+    const id = nanoid();
 
-    // Generate unique entity id.
-    const id = state?.id ?? Math.random().toFixed(8);
-
-    // Create entity.
     const entity: IEntity = {
-      ...state,
       id,
       type,
-      currentState: state?.currentState ?? definition.initialState,
+      state: definition.initialState,
+      ...initialState,
     };
 
-    // Create entity state machine.
-    const machine = new EntityStateMachine({ create: definition.machine.create }, entity);
-
-    // Save references.
     this._entities.set(id, entity);
-    this._entityMachines.set(id, machine);
 
-    return entity as T;
+    return entity;
   }
 
-  public start() {
+  /**
+   * Starts the runtime.
+   */
+  public start(): void {
     setInterval(this.update.bind(this), 100);
-    return this;
   }
 
-  private update() {
-    const time = this.updateTime();
+  /**
+   * Sends an event to an entity's state machine.
+   * @param entityId Entity ID.
+   * @param event  Event to be sent.
+   */
+  public sendEvent<TEvents extends PropertyKey = any>(entityId: PropertyKey, event: TEvents) {
+    const entity = this.getEntity(entityId);
+    const entityDefinition = this.getEntityDefinition(entity.type);
+    const machineDefinition = this.getStateMachineDefinition(entityDefinition.machine.type);
 
+    // Find global events...
+    if (machineDefinition.on) {
+      if (machineDefinition.on[event]) {
+        entity.state = machineDefinition.on[event];
+        return;
+      }
+    }
+
+    // Find state events...
+    for (const stateName of Object.keys(machineDefinition.states)) {
+      if (machineDefinition.states[stateName].on?.[event]) {
+        entity.state = machineDefinition.states[stateName].on?.[event];
+        return;
+      }
+    }
+  }
+
+  /**
+   * Update tick.
+   */
+  private update() {
+    // Update time.
+    this.updateTime();
+
+    // If a deltaTime has not yet been established, skip this frame.
     if (!this._deltaTime) {
-      console.log('[skip] Establishing time...');
       return;
     }
 
-    console.log();
-    console.log('[update]', this._time, this._deltaTime, this._entities.size);
-    console.log('----------------------------------------------------------');
+    console.log(this._deltaTime);
 
+    // Update all entities.
     for (const entity of this._entities.values()) {
-      // Get current entity definition.
       const definition = this.getEntityDefinition(entity.type);
 
-      // Get current entity state.
-      const currentState = entity.currentState;
-
-      // Get current entity state actions.
-      const stateActions = definition.stateActions;
-
-      // Get entity state machine.
-      const machine = this.getEntityStateMachine(entity.id);
-
-      // Validate state action exists for current entity state.
-      if (!stateActions[currentState]) {
-        throw new Error(`State action does not exist for entity '${entity.id}': ${currentState} \n ${JSON.stringify({ entity, definition }, null, 2)}`);
-      }
-
-      // Execute current entity state action.
-      stateActions[currentState]({ entity, machine, runtime: this, deltaTime: time.dt, time: time.now });
+      // Call entity state action.
+      definition.actions[entity.state]({
+        entity,
+        send: (event: PropertyKey) => {
+          this.sendEvent(entity.id, event);
+        },
+      });
     }
   }
 
+  /**
+   * Updates time for the current tick.
+   */
   private updateTime() {
+    // Get current time.
     const now = Date.now();
 
+    // If time has been established, calculate delta time.
     if (this._time) {
       this._deltaTime = now - this._time;
     }
 
+    // Save current time.
     this._time = now;
 
+    // Return time information.
     return { now: this._time, dt: this._deltaTime ?? 0 };
   }
 
-  private getEntityDefinition(type: string | number): IEntityDefinition {
-    // Get current entity definition.
-    const entityDefinition = this._entityDefinitions.get(type);
-
-    // Validate definition exists for current entity.
-    if (!entityDefinition) {
-      throw new Error(`Entity definition not found for entity type: ${type}`);
-    }
-
-    return entityDefinition;
+  /**
+   * Gets a reference to a concrete entity instance, throwing if none is found.
+   * @param id  Entity definition tye.
+   */
+  private getEntity(id: PropertyKey): IEntity {
+    const definition = this._entities.get(id);
+    invariant(definition, `Entity not found: ${id.toString()}`);
+    return definition;
   }
 
-  private getEntityStateMachine(id: string | number) {
-    // Get current entity definition.
-    const entityMachine = this._entityMachines.get(id);
+  /**
+   * Gets a reference to an entity definition, throwing if none is found.
+   * @param type  Entity definition tye.
+   */
+  private getEntityDefinition(type: PropertyKey): IEntityDefinition {
+    const definition = this._entityDefinitions.get(type);
+    invariant(definition, `Entity definition not found: ${type.toString()}`);
+    return definition;
+  }
 
-    // Validate machine exists for current entity.
-    if (!entityMachine) {
-      throw new Error(`Entity machine not found for entity id: ${id}`);
-    }
-
-    return entityMachine;
+  /**
+   * Gets a reference to a state machine definition, throwing if none is found.
+   * @param type  Machine definition tye.
+   */
+  private getStateMachineDefinition(type: PropertyKey): IStateMachineDefinition {
+    const definition = this._machines.get(type);
+    invariant(definition, `State machine definition not found: ${type.toString()}`);
+    return definition;
   }
 }
