@@ -10,6 +10,7 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
     defaults: {
       x: 0,
       y: 0,
+      r: 0,
     },
 
     actions: {
@@ -20,8 +21,8 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
       },
 
       AcquiringTarget: action => {
-        action.entity.targetX = Math.random() * 1500 - 750;
-        action.entity.targetY = Math.random() * 1500 - 750;
+        action.entity.targetX = Math.random() * 1920;
+        action.entity.targetY = Math.random() * 1080;
 
         action.send('TARGET_ACQUIRED');
       },
@@ -40,8 +41,9 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
 
         action.entity.x += Math.sin(angle) * action.deltaTime * 0.05;
         action.entity.y += Math.cos(angle) * action.deltaTime * 0.05;
+        action.entity.r = angle;
 
-        if (Math.abs(distance) <= 50) {
+        if (Math.abs(distance) <= 10) {
           action.send('TARGET_REACHED');
         }
       },
@@ -51,7 +53,7 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
       },
 
       PerformingAction: action => {
-        if (Math.random() < 0.5) {
+        if (Math.random() < 0.95) {
           action.send('ACTION_PERFORMED');
         } else {
           action.send('TARGET_INVALIDATED');

@@ -14,7 +14,7 @@ const engine = new Engine(viewConfig);
 
 engine.connect(bridge);
 
-for (let i = 0; i < 5; i++) {
+for (let i = 0; i < 1000; i++) {
   bridge.runtime.createEntity('wanderer');
 }
 

@@ -97,7 +97,7 @@ export class Runtime {
    */
   public start(): void {
     console.log('[runtime] Started.');
-    setInterval(this.update.bind(this), 100);
+    setInterval(this.update.bind(this), 250);
   }
 
   /**

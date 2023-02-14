@@ -4,21 +4,34 @@ import invariant from 'ts-invariant';
 import { IBridge } from './api/IBridge';
 import { IEngineConfig } from './api/IEngineConfig';
 import { IEntityViewModelDefinition } from './api/IEntityViewModelDefinition';
+import { Renderer } from './renderer/Renderer';
 
 /**
  *
  */
 export class Engine {
   private _bridge: IBridge | undefined;
+  private _renderer: Renderer;
   private _viewDefinitions: Map<PropertyKey, IEntityViewModelDefinition> = new Map();
   private _views: Map<PropertyKey, Container> = new Map();
 
   public constructor(config: IEngineConfig) {
-    console.log('[engine] Config:', config);
+    this._renderer = new Renderer();
 
     for (const entity of config.views) {
       this.registerEntity(entity());
     }
+
+    this.update();
+  }
+
+  private update() {
+    for (const view of this._views.values()) {
+      console.log('update:', view);
+      (view as any).update();
+    }
+
+    requestAnimationFrame(this.update.bind(this));
   }
 
   public registerEntity(definition: IEntityViewModelDefinition) {
@@ -37,7 +50,10 @@ export class Engine {
     const definition = this.getEntityDefinition(entity.type);
 
     // Create view
-    const view = new definition.view();
+    const view = new definition.view(entity);
+
+    // Add to stage.
+    this._renderer.addEntity(view);
 
     // Save view.
     this._views.set(entity.id, view);
