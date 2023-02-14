@@ -1,15 +1,22 @@
 import { Engine, StandaloneBridge } from '@o8/engine';
-import { configure } from '@o8/game/longlost/core';
+import { configureCore } from '@o8/game/longlost/core';
+import { configureView } from '@o8/game/longlost/view';
 import { StrictMode } from 'react';
 import * as ReactDOM from 'react-dom/client';
 
 import App from './app/App';
 
-const config = configure();
-const bridge = new StandaloneBridge(config);
-const engine = new Engine();
+const coreConfig = configureCore();
+const viewConfig = configureView();
+
+const bridge = new StandaloneBridge(coreConfig);
+const engine = new Engine(viewConfig);
 
 engine.connect(bridge);
+
+for (let i = 0; i < 5; i++) {
+  bridge.runtime.createEntity('wanderer');
+}
 
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement);
 root.render(

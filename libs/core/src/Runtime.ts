@@ -86,6 +86,7 @@ export class Runtime {
     this._entities.set(id, entity);
 
     // Notify.
+    console.log('notify:', entity);
     this.onEntityCreated?.(entity);
 
     return entity;
@@ -95,8 +96,8 @@ export class Runtime {
    * Starts the runtime.
    */
   public start(): void {
-    console.log('[ runtime ] Started.');
-    setInterval(this.update.bind(this), 1000);
+    console.log('[runtime] Started.');
+    setInterval(this.update.bind(this), 100);
   }
 
   /**
@@ -123,7 +124,7 @@ export class Runtime {
       if (machineDefinition.states[stateName].on?.[event]) {
         entity.state = machineDefinition.states[stateName].on?.[event];
         this.onEntityUpdated?.(entity);
-        console.log(event, '->', entity.state, entity.id, entity);
+        console.log(event.toString().padEnd(18), entity.state.toString().padEnd(20), entity.id /* , entity */);
         return;
       }
     }
@@ -133,8 +134,8 @@ export class Runtime {
    * Update tick.
    */
   private update() {
-    console.log();
-    console.log('--------------------------------------------------------------');
+    // console.log();
+    // console.log('-');
     console.log();
 
     // Update time.

@@ -17,7 +17,8 @@
     "paths": {
       "@o8/core": ["libs/core/src/index.ts"],
       "@o8/engine": ["libs/engine/src/index.ts"],
-      "@o8/game/longlost/core": ["libs/game/longlost/core/src/index.ts"]
+      "@o8/game/longlost/core": ["libs/game/longlost/core/src/index.ts"],
+      "@o8/game/longlost/view": ["libs/game/longlost/view/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
