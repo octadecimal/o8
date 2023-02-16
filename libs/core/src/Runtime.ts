@@ -3,7 +3,9 @@ import invariant from 'ts-invariant';
 import { IEntity } from './api/IEntity';
 import { IEntityDefinition } from './api/IEntityDefinition';
 import { IRuntimeConfig } from './api/IRuntimeConfig';
+import { IStateMachineAction } from './api/IStateMachineAction';
 import { IStateMachineDefinition } from './api/IStateMachineDefinition';
+import { cloneDeep } from 'lodash';
 
 /**
  * The o8 runtime, which manages all entities and their states. The runtime
@@ -44,6 +46,13 @@ export class Runtime {
   }
 
   /**
+   * Returns the current time.
+   */
+  public get time() {
+    return this._time;
+  }
+
+  /**
    * Registers a state machine definition.
    * @param definition State machine definition to be registered.
    */
@@ -78,9 +87,9 @@ export class Runtime {
     const entity: IEntity = {
       id,
       type,
-      state: definition.initialState,
-      ...definition.defaults,
-      ...initialState,
+      state: cloneDeep(definition.initialState),
+      ...cloneDeep(definition.defaults),
+      ...cloneDeep(initialState),
     };
 
     // Save entity.
@@ -96,7 +105,6 @@ export class Runtime {
    * Starts the runtime.
    */
   public start(): void {
-    console.log('[runtime] Started.');
     setInterval(this.update.bind(this), 250);
   }
 
@@ -124,7 +132,9 @@ export class Runtime {
       if (machineDefinition.states[stateName].on?.[event]) {
         entity.state = machineDefinition.states[stateName].on?.[event];
         this.onEntityUpdated?.(entity);
-        console.log(event.toString().padEnd(18), entity.state.toString().padEnd(20), entity.id /* , entity */);
+
+        // Log events.
+        // console.log(event.toString().padEnd(18), entity.state.toString().padEnd(20), entity.id /* , entity */);
         return;
       }
     }
@@ -134,10 +144,6 @@ export class Runtime {
    * Update tick.
    */
   private update() {
-    // console.log();
-    // console.log('-');
-    // console.log();
-
     // Update time.
     this.updateTime();
 
@@ -150,10 +156,22 @@ export class Runtime {
     for (const entity of this.entities.values()) {
       const definition = this.getEntityDefinition(entity.type);
 
+      const e = this.getEntity(entity.id);
+
+      const payload: IStateMachineAction<any> = {
+        entity: e,
+        deltaTime: this._deltaTime,
+        currentTime: this._time ?? 0,
+        send: (event: PropertyKey) => {
+          this.sendEvent(entity.id, event);
+        },
+      };
+
       // Call entity state action.
       definition.actions[entity.state]({
         entity,
         deltaTime: this._deltaTime,
+        currentTime: this._time ?? 0,
         send: (event: PropertyKey) => {
           this.sendEvent(entity.id, event);
         },

@@ -1,4 +1,4 @@
-import { IEntityDefinition } from '@o8/core';
+import { clamp, distance as distanceBetween, IEntityDefinition, lerp } from '@o8/core';
 import { ILonglostEntity, ILonglostEntityStateMachine, LonglostEntityStateMachine } from '@o8/game/longlost/core';
 
 export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglostEntityStateMachine> => {
@@ -8,42 +8,60 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
     initialState: 'AcquiringTask',
 
     defaults: {
-      x: 0,
-      y: 0,
-      r: 0,
+      position: {
+        x: 0,
+        y: 0,
+      },
+      rotation: 0,
     },
 
     actions: {
       AcquiringTask: action => {
-        action.entity.task = 'wander';
+        action.entity.task = {
+          type: 'wander',
+          start: -1,
+          time: -1,
+        };
 
         action.send('TASK_ACQUIRED');
       },
 
       AcquiringTarget: action => {
-        action.entity.targetX = Math.random() * 1920;
-        action.entity.targetY = Math.random() * 1080;
+        const targetAcquired = true;
 
-        action.send('TARGET_ACQUIRED');
+        if (targetAcquired) {
+          // Snapshot entity origin.
+          action.entity.origin = {
+            x: action.entity.position.x,
+            y: action.entity.position.y,
+            r: action.entity.rotation,
+          };
+
+          // Set entity target.
+          action.entity.target = {
+            x: Math.random() * 800,
+            y: Math.random() * 600,
+          };
+
+          // Derive task time.
+          const distance = distanceBetween(action.entity.origin, action.entity.target);
+          action.entity.task.start = action.currentTime;
+          action.entity.task.time = distance * 8;
+
+          action.send('TARGET_ACQUIRED');
+        }
       },
 
       ApproachingTarget: action => {
-        if (!action.entity.targetX || !action.entity.targetY) {
-          console.log('[no target position]');
-          action.send('TARGET_REACHED');
-          return;
-        }
+        // Get task progress.
+        const progress = clamp((action.currentTime - action.entity.task.start) / action.entity.task.time);
 
-        const dx = action.entity.targetX - action.entity.x;
-        const dy = action.entity.targetY - action.entity.y;
-        const distance = Math.sqrt(dx * dx + dy * dy);
-        const angle = Math.atan2(dx, dy);
+        // Lerp from origin to target.
+        action.entity.position.x = lerp(action.entity.origin.x, action.entity.target.x, progress);
+        action.entity.position.y = lerp(action.entity.origin.y, action.entity.target.y, progress);
 
-        action.entity.x += Math.sin(angle) * action.deltaTime * 0.05;
-        action.entity.y += Math.cos(angle) * action.deltaTime * 0.05;
-        action.entity.r = angle;
-
-        if (Math.abs(distance) <= 10) {
+        // Check if target reached.
+        if (progress >= 1) {
           action.send('TARGET_REACHED');
         }
       },
@@ -53,7 +71,7 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
       },
 
       PerformingAction: action => {
-        if (Math.random() < 0.5) {
+        if (Math.random() < 0.85) {
           action.send('ACTION_PERFORMED');
         } else {
           action.send('TARGET_INVALIDATED');

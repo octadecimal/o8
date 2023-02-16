@@ -4,11 +4,16 @@ import { IStateMachine } from './IStateMachine';
 /**
  * The action passed to a state action.
  */
-export interface IStateMachineAction<TEntity extends IEntity, TMachine extends IStateMachine> {
+export interface IStateMachineAction<TEntity extends IEntity = any, TMachine extends IStateMachine = any> {
   /**
    * The entity which is performing a state action.
    */
   entity: TEntity;
+
+  /**
+   * The current time.
+   */
+  currentTime: number;
 
   /**
    * Delta time since last frame update.

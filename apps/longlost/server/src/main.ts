@@ -36,6 +36,12 @@ io.on('connection', socket => {
 
   console.log('Connected:', socket.id);
 
+  socket.emit('handshake', runtime.time);
+
+  socket.on('ping', () => {
+    socket.emit('pong', runtime.time);
+  });
+
   socket.on('disconnect', () => {
     console.log('Disconnected:', socket.id);
     clients.delete(socket.id);
@@ -72,7 +78,7 @@ runtime.onEntityUpdated = entity => {
 };
 
 // Create initial test entities.
-for (let i = 0; i < 5; i++) {
+for (let i = 0; i < 2; i++) {
   // runtime.createEntity('starbase');
   runtime.createEntity('wanderer');
 }

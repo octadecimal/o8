@@ -1,3 +1,4 @@
+import { lerp } from '@o8/core';
 import { IEntityViewModelDefinition } from '@o8/engine';
 import { ILonglostEntity, ILonglostEntityStateMachine } from '@o8/game/longlost/core';
 import { Container, Graphics } from 'pixi.js';
@@ -8,8 +9,11 @@ export const LonglostWandererViewModel = (): IEntityViewModelDefinition<ILonglos
     view: LonglostWandererView,
 
     defaults: {
-      x: 0,
-      y: 0,
+      position: {
+        x: 0,
+        y: 0,
+      },
+      rotation: 0,
     },
 
     enter: {
@@ -63,46 +67,81 @@ export const LonglostWandererViewModel = (): IEntityViewModelDefinition<ILonglos
  */
 export class LonglostWandererView extends Container {
   private _entity: ILonglostEntity;
-  private _shape: Graphics;
   private _shadow: Graphics;
+  private _shape: Graphics;
+
+  private _origin: Graphics;
+  private _target: Graphics;
 
   /**
    * Constructor.
    */
   public constructor(entity: ILonglostEntity) {
     super();
-    this._entity = entity;
+    this.entity = this._entity = entity;
 
-    const size = Math.random();
+    // Origin.
+    this._origin = new Graphics();
+    this._origin.beginFill(0x00ff00);
+    this._origin.drawCircle(0, 0, 1);
+    // this.addChild(this._origin);
 
+    // Target.
+    this._target = new Graphics();
+    this._target.beginFill(0xff0000);
+    this._target.drawCircle(0, 0, 1);
+    this.addChild(this._target);
+
+    // Shadow.
     this._shadow = new Graphics();
-    this._shadow.beginFill(0x111111);
+    this._shadow.beginFill(0x333333);
     this._shadow.drawCircle(0, 0, 2);
     // this.addChild(this._shadow);
 
+    // Shape.
     this._shape = new Graphics();
-    this._shape.beginFill(0xffffff, size);
-    this._shape.drawCircle(0, 0, size * 1 + 1);
+    this._shape.beginFill(this._entity.id === 1 ? 0xff0000 : 0x0000ff);
+    this._shape.drawCircle(0, 0, this._entity.id === 1 ? 3 : 3);
     this.addChild(this._shape);
+
+    // Set initial state.
+    this._shape.x = entity.position.x;
+    this._shape.y = entity.position.y;
+    this._shape.rotation = entity.rotation;
+    this._shadow.x = entity.position.x;
+    this._shadow.y = entity.position.y;
+    this._shadow.rotation = entity.rotation;
+  }
+
+  public get entity(): ILonglostEntity {
+    return this._entity;
+  }
+
+  public set entity(v: ILonglostEntity) {
+    this._entity = v;
   }
 
   /**
    * Update tick.
-   * @param dt Delta time.
    */
-  public update(dt: number) {
-    this._shadow.x = this._entity.x;
-    this._shadow.y = this._entity.y;
-    this._shadow.rotation = this._entity.r;
+  public update(time: number) {
+    if (this._entity.state === 'ApproachingTarget') {
+      // Get progress between origin and target.
+      const progress = Math.max(0, Math.min(1, (time - this._entity.task.start) / this._entity.task.time));
+      // console.log(progress);
 
-    // Lerp towards target.
-    const smooth = 0.01;
-    this._shape.x = this.lerp(this._shape.x, this._entity.x, smooth);
-    this._shape.y = this.lerp(this._shape.y, this._entity.y, smooth);
-    this._shape.rotation = this.lerp(this._shape.rotation, this._entity.r, smooth);
-  }
+      // Lerp from origin to target.
+      this._shadow.x = lerp(this._entity.origin.x, this._entity.target.x, progress);
+      this._shadow.y = lerp(this._entity.origin.y, this._entity.target.y, progress);
 
-  private lerp(start: number, end: number, amt: number) {
-    return (1 - amt) * start + amt * end;
+      // Debug
+      this._origin.x = this._entity.origin.x;
+      this._origin.y = this._entity.origin.y;
+      this._target.x = this._entity.target.x;
+      this._target.y = this._entity.target.y;
+    }
+
+    this._shape.x = lerp(this._shape.x, this._shadow.x, 1);
+    this._shape.y = lerp(this._shape.y, this._shadow.y, 1);
   }
 }

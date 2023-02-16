@@ -14,21 +14,27 @@ export class Engine {
   private _renderer: Renderer;
   private _viewDefinitions: Map<PropertyKey, IEntityViewModelDefinition> = new Map();
   private _views: Map<PropertyKey, Container> = new Map();
+  private _syncTime: number;
+  private _time: number;
 
   public constructor(config: IEngineConfig) {
     this._renderer = new Renderer();
+    this._syncTime = Date.now();
+    this._time = Date.now();
 
     for (const entity of config.views) {
       this.registerEntity(entity());
     }
 
-    this.update();
+    this.update(Date.now());
   }
 
-  private update() {
+  private update(dt: number) {
+    // this._time = this._syncTime + dt;
+    this._time = Date.now();
+
     for (const view of this._views.values()) {
-      // console.log('update:', view);
-      (view as any).update();
+      (view as any).update(this._time);
     }
 
     requestAnimationFrame(this.update.bind(this));
@@ -41,8 +47,14 @@ export class Engine {
 
   public connect(bridge: IBridge) {
     this._bridge = bridge;
+    this._bridge.onTimeSync.add(this.onTimeSync.bind(this));
     this._bridge.onEntityCreated.add(this.onEntityCreated.bind(this));
     this._bridge.onEntityUpdated.add(this.onEntityUpdated.bind(this));
+  }
+
+  private onTimeSync(currentTime: number) {
+    console.log('[sync] Time:', currentTime);
+    this._syncTime = currentTime;
   }
 
   private onEntityCreated(entity: IEntity): void {
@@ -62,7 +74,11 @@ export class Engine {
   }
 
   private onEntityUpdated(entity: IEntity): void {
-    // console.log('[engine] Update:', entity);
+    const view = this._views.get(entity.id);
+
+    if (view) {
+      (view as any).entity = entity;
+    }
   }
 
   /**

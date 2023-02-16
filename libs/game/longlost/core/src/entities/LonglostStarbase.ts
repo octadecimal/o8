@@ -8,8 +8,10 @@ export const LonglostStarbase = (): IEntityDefinition<ILonglostEntity, ILonglost
     initialState: 'AcquiringTask',
 
     defaults: {
-      x: 0,
-      y: 0,
+      position: {
+        x: 0,
+        y: 0,
+      },
     },
 
     actions: {
