@@ -1,3 +1,10 @@
 body {
-  background-color: black;
+  background-color: #080808;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+#root {
+  height: 150px;
 }

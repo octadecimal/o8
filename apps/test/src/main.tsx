@@ -18,9 +18,9 @@ for (let i = 0; i < 1000; i++) {
   bridge.runtime.createEntity('wanderer');
 }
 
-const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement);
+/* const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement);
 root.render(
   <StrictMode>
     <App />
   </StrictMode>
-);
+); */

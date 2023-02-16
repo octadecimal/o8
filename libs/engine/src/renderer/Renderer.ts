@@ -19,6 +19,9 @@ export class Renderer {
     // this._stage.x = -750;
     // this._stage.y = -750;
 
+    this.onWindowResized();
+    window.addEventListener('resize', this.onWindowResized.bind(this));
+
     this.render();
   }
 
@@ -30,5 +33,9 @@ export class Renderer {
 
   public addEntity(entity: DisplayObject) {
     this._stage.addChild(entity);
+  }
+
+  private onWindowResized() {
+    this._pixi.resize(window.innerWidth, window.innerHeight - 150);
   }
 }
