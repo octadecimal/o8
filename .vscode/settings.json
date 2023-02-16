@@ -101,7 +101,8 @@
     "apps/longlost/client/tsconfig.app.json": true,
     "apps/longlost/client/tsconfig.json": true,
     "apps/longlost/client/tsconfig.spec.json": true,
-    "apps/longlost/client/public": true
+    "apps/longlost/client/public": true,
+    "apps/longlost/server/webpack.config.js": true
   },
   "hide-files.files": [
     "yarn.lock",
@@ -198,7 +199,8 @@
     "apps/longlost/client/tsconfig.app.json",
     "apps/longlost/client/tsconfig.json",
     "apps/longlost/client/tsconfig.spec.json",
-    "apps/longlost/client/public"
+    "apps/longlost/client/public",
+    "apps/longlost/server/webpack.config.js"
   ],
   "cSpell.words": ["xstate"],
   "typescript.tsdk": "node_modules\\typescript\\lib"

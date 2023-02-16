@@ -5,26 +5,23 @@
   "projectType": "application",
   "targets": {
     "build": {
-      "executor": "@nrwl/esbuild:esbuild",
+      "executor": "@nrwl/webpack:webpack",
       "outputs": ["{options.outputPath}"],
       "options": {
+        "target": "node",
+        "compiler": "tsc",
         "outputPath": "dist/apps/longlost/server",
-        "format": ["cjs"],
         "main": "apps/longlost/server/src/main.ts",
         "tsConfig": "apps/longlost/server/tsconfig.app.json",
         "assets": ["apps/longlost/server/src/assets"],
-        "esbuildOptions": {
-          "sourcemap": true,
-          "outExtension": {
-            ".js": ".js"
-          }
-        }
+        "isolatedConfig": true,
+        "webpackConfig": "apps/longlost/server/webpack.config.js"
       },
       "configurations": {
         "production": {
-          "esbuildOptions": {
-            "sourcemap": false
-          }
+          "optimization": true,
+          "extractLicenses": true,
+          "inspect": false
         }
       }
     },

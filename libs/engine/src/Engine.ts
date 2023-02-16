@@ -27,7 +27,7 @@ export class Engine {
 
   private update() {
     for (const view of this._views.values()) {
-      console.log('update:', view);
+      // console.log('update:', view);
       (view as any).update();
     }
 
@@ -41,11 +41,13 @@ export class Engine {
 
   public connect(bridge: IBridge) {
     this._bridge = bridge;
-    this._bridge.onEntityCreated = this.onEntityCreated.bind(this);
-    this._bridge.onEntityUpdated = this.onEntityUpdated.bind(this);
+    this._bridge.onEntityCreated.add(this.onEntityCreated.bind(this));
+    this._bridge.onEntityUpdated.add(this.onEntityUpdated.bind(this));
   }
 
   private onEntityCreated(entity: IEntity): void {
+    console.log('[engine] Creating entity view...');
+
     // Get definition.
     const definition = this.getEntityDefinition(entity.type);
 
@@ -60,7 +62,7 @@ export class Engine {
   }
 
   private onEntityUpdated(entity: IEntity): void {
-    console.log('[engine] Update:', entity);
+    // console.log('[engine] Update:', entity);
   }
 
   /**

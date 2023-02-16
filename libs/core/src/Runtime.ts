@@ -14,8 +14,9 @@ export class Runtime {
   public onEntityCreated?: (entity: IEntity) => void;
   public onEntityUpdated?: (entity: IEntity) => void;
 
+  public readonly entities: Map<PropertyKey, IEntity> = new Map();
+
   private _machines: Map<PropertyKey, IStateMachineDefinition> = new Map();
-  private _entities: Map<PropertyKey, IEntity> = new Map();
   private _entityDefinitions: Map<PropertyKey, IEntityDefinition> = new Map();
   private _time: number | undefined;
   private _deltaTime: number | undefined;
@@ -38,7 +39,7 @@ export class Runtime {
    */
   public destroy() {
     (this._machines as unknown) = undefined;
-    (this._entities as unknown) = undefined;
+    (this.entities as unknown) = undefined;
     (this._entityDefinitions as unknown) = undefined;
   }
 
@@ -70,7 +71,7 @@ export class Runtime {
     const definition = this.getEntityDefinition(type);
 
     // Generate entity id.
-    const id = this._entities.size + 1;
+    const id = this.entities.size + 1;
     // const id = nanoid();
 
     // Create entity.
@@ -83,10 +84,9 @@ export class Runtime {
     };
 
     // Save entity.
-    this._entities.set(id, entity);
+    this.entities.set(id, entity);
 
     // Notify.
-    console.log('notify:', entity);
     this.onEntityCreated?.(entity);
 
     return entity;
@@ -147,7 +147,7 @@ export class Runtime {
     }
 
     // Update all entities.
-    for (const entity of this._entities.values()) {
+    for (const entity of this.entities.values()) {
       const definition = this.getEntityDefinition(entity.type);
 
       // Call entity state action.
@@ -185,7 +185,7 @@ export class Runtime {
    * @param id  Entity definition tye.
    */
   private getEntity(id: PropertyKey): IEntity {
-    const definition = this._entities.get(id);
+    const definition = this.entities.get(id);
     invariant(definition, `Entity not found: ${id.toString()}`);
     return definition;
   }

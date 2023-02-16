@@ -53,7 +53,7 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
       },
 
       PerformingAction: action => {
-        if (Math.random() < 0.95) {
+        if (Math.random() < 0.5) {
           action.send('ACTION_PERFORMED');
         } else {
           action.send('TARGET_INVALIDATED');
