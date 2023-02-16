@@ -136,7 +136,7 @@ export class Runtime {
   private update() {
     // console.log();
     // console.log('-');
-    console.log();
+    // console.log();
 
     // Update time.
     this.updateTime();
