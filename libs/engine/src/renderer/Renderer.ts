@@ -11,8 +11,8 @@ export class Renderer {
 
     this._pixi = new PixiRenderer({
       view: htmlCanvas,
-      width: 1800,
-      height: 1040,
+      width: 800,
+      height: 600,
     });
 
     this._stage = new Container();
