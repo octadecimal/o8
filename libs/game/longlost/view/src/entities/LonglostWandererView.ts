@@ -90,18 +90,18 @@ export class LonglostWandererView extends Container {
     this._target = new Graphics();
     this._target.beginFill(0xff0000);
     this._target.drawCircle(0, 0, 1);
-    this.addChild(this._target);
+    // this.addChild(this._target);
 
     // Shadow.
     this._shadow = new Graphics();
     this._shadow.beginFill(0x333333);
     this._shadow.drawCircle(0, 0, 2);
-    // this.addChild(this._shadow);
+    this.addChild(this._shadow);
 
     // Shape.
     this._shape = new Graphics();
-    this._shape.beginFill(this._entity.id === 1 ? 0xff0000 : 0x0000ff);
-    this._shape.drawCircle(0, 0, this._entity.id === 1 ? 3 : 3);
+    this._shape.beginFill(0xffffff);
+    this._shape.drawCircle(0, 0, 2);
     this.addChild(this._shape);
 
     // Set initial state.
@@ -141,7 +141,7 @@ export class LonglostWandererView extends Container {
       this._target.y = this._entity.target.y;
     }
 
-    this._shape.x = lerp(this._shape.x, this._shadow.x, 1);
-    this._shape.y = lerp(this._shape.y, this._shadow.y, 1);
+    this._shape.x = lerp(this._shape.x, this._shadow.x, 0.025);
+    this._shape.y = lerp(this._shape.y, this._shadow.y, 0.025);
   }
 }
