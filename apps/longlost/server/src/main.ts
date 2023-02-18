@@ -1,5 +1,5 @@
 import { Runtime } from '@o8/core';
-import { configureCore } from '@o8/game/longlost/core';
+import { configureCore, ILonglostEntity } from '@o8/game/longlost/core';
 import cors from 'cors';
 import express from 'express';
 import * as path from 'path';
@@ -78,9 +78,15 @@ runtime.onEntityUpdated = entity => {
 };
 
 // Create initial test entities.
-for (let i = 0; i < 20; i++) {
+for (let i = 0; i < 30; i++) {
   // runtime.createEntity('starbase');
   runtime.createEntity('wanderer');
+}
+
+// Create asteroids.
+for (let i = 0; i < 10; i++) {
+  const asteroid = runtime.createEntity<ILonglostEntity>('asteroid');
+  asteroid.position = { x: Math.random() * 800, y: Math.random() * 600 };
 }
 
 setInterval(() => {

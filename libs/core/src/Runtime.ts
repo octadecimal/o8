@@ -75,7 +75,7 @@ export class Runtime {
    * @param type Entity definition type to be create entity from.
    * @param initialState Initial state of entity, useful for re-loading an entity.
    */
-  public createEntity(type: PropertyKey, initialState?: IEntity) {
+  public createEntity<TEntity extends IEntity = IEntity>(type: PropertyKey, initialState?: TEntity): TEntity {
     // Get entity definition.
     const definition = this.getEntityDefinition(type);
 
@@ -98,7 +98,7 @@ export class Runtime {
     // Notify.
     this.onEntityCreated?.(entity);
 
-    return entity;
+    return entity as TEntity;
   }
 
   /**

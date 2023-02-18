@@ -1,5 +1,6 @@
 import { EntityView } from '@o8/engine';
 import { ILonglostEntity } from '@o8/game/longlost/core';
+import { Signal } from 'type-signals';
 
 export abstract class LonglostEntityView<TEntity extends ILonglostEntity> extends EntityView<TEntity> {
   /**

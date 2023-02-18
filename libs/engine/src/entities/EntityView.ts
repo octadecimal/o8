@@ -1,8 +1,11 @@
 import { IEntity } from '@o8/core';
 import { Container } from 'pixi.js';
+import { Signal } from 'type-signals';
 
 export abstract class EntityView<TEntity extends IEntity = IEntity> extends Container {
-  protected readonly entity: TEntity;
+  public readonly onClicked: Signal<(view: this) => void> = new Signal();
+
+  protected entity: TEntity;
 
   /**
    * Constructor.
@@ -18,6 +21,10 @@ export abstract class EntityView<TEntity extends IEntity = IEntity> extends Cont
    */
   public destroy(): void {
     (this.entity as unknown) = undefined;
+  }
+
+  public updateEntity(entity: TEntity): void {
+    this.entity = entity;
   }
 
   /**

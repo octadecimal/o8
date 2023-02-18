@@ -9,15 +9,9 @@ export class Renderer {
     const htmlCanvas = document.getElementById('game-canvas') as HTMLCanvasElement;
     invariant(htmlCanvas, 'Could not find game canvas.');
 
-    this._pixi = new PixiRenderer({
-      view: htmlCanvas,
-      width: 800,
-      height: 600,
-    });
+    this._pixi = new PixiRenderer({ view: htmlCanvas });
 
     this._stage = new Container();
-    // this._stage.x = -750;
-    // this._stage.y = -750;
 
     this.onWindowResized();
     window.addEventListener('resize', this.onWindowResized.bind(this));

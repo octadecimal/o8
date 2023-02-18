@@ -11,7 +11,7 @@
     "express": "^4.18.2",
     "lodash": "^4.17.21",
     "nanoid": "^4.0.1",
-    "pixi.js": "^7.1.2",
+    "pixi.js": "latest",
     "react": "18.2.0",
     "react-dom": "18.2.0",
     "socket.io": "^4.6.0",

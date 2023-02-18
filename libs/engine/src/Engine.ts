@@ -62,8 +62,8 @@ export class Engine {
    * @param dt Delta time.
    */
   private update(dt: number) {
-    this._time = this._syncTime + dt;
-    // this._time = Date.now();
+    // this._time = this._syncTime + dt;
+    this._time = Date.now();
 
     for (const view of this._views.values()) {
       view.update(this._time);
@@ -86,7 +86,7 @@ export class Engine {
    * @param entity
    */
   private onEntityCreated(entity: IEntity): void {
-    console.log('[engine] Creating entity view...');
+    console.log('[engine] Creating entity view:', entity.type);
 
     // Get entity view definition.
     const definition = this.getEntityDefinition(entity.type);
@@ -106,7 +106,8 @@ export class Engine {
    * @param entity
    */
   private onEntityUpdated(entity: IEntity): void {
-    // const view = this._views.get(entity.id);
+    const view = this._views.get(entity.id);
+    view?.updateEntity(entity);
   }
 
   /**

@@ -1,5 +1,10 @@
 {
   "extends": "../../../../tsconfig.base.json",
+  "compilerOptions": {
+    "strict": true,
+    "esModuleInterop": false,
+    "allowSyntheticDefaultImports": true
+  },
   "files": [],
   "include": [],
   "references": [
@@ -9,11 +14,5 @@
     {
       "path": "./tsconfig.spec.json"
     }
-  ],
-  "compilerOptions": {
-    "forceConsistentCasingInFileNames": true,
-    "strict": true,
-    "noImplicitReturns": true,
-    "noFallthroughCasesInSwitch": true
-  }
+  ]
 }

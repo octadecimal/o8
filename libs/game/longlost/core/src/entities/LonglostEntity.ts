@@ -46,7 +46,7 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
           // Derive task time.
           const distance = distanceBetween(action.entity.origin, action.entity.target);
           action.entity.task.start = action.currentTime;
-          action.entity.task.time = distance * 100;
+          action.entity.task.time = distance * 10;
 
           action.send('TARGET_ACQUIRED');
         }
