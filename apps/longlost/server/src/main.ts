@@ -77,9 +77,10 @@ runtime.onEntityUpdated = entity => {
   }
 };
 
+// -------------------------------------------------------------------------------
+
 // Create initial test entities.
 for (let i = 0; i < 1; i++) {
-  // runtime.createEntity('starbase');
   runtime.createEntity('wanderer');
 }
 
@@ -93,7 +94,3 @@ for (let i = 0; i < 1; i++) {
 const starbase = runtime.createEntity<ILonglostEntity>('starbase');
 starbase.position.x = 400;
 starbase.position.y = 400;
-
-setInterval(() => {
-  // runtime.createEntity('wanderer');
-}, 2500);
