@@ -1,5 +1,6 @@
 import { IEntityDefinition } from '@o8/core';
-import { ILonglostEntity, ILonglostEntityStateMachine, LonglostEntityStateMachine } from '@o8/game/longlost/core';
+import { ILonglostEntity } from '../api/ILonglostEntity';
+import { ILonglostEntityStateMachine, LonglostEntityStateMachine } from '../states/LonglostEntityStateMachine';
 
 export const LonglostStarbase = (): IEntityDefinition<ILonglostEntity, ILonglostEntityStateMachine> => {
   return {
@@ -12,65 +13,15 @@ export const LonglostStarbase = (): IEntityDefinition<ILonglostEntity, ILonglost
         x: 0,
         y: 0,
       },
+      rotation: 0,
     },
 
     actions: {
-      AcquiringTask: action => {
-        action.send('TASK_ACQUIRED');
-      },
-
-      AcquiringTarget: action => {
-        action.send('TARGET_ACQUIRED');
-      },
-
-      ApproachingTarget: action => {
-        action.send('TARGET_REACHED');
-      },
-
-      ChargingAction: action => {
-        action.send('ACTION_CHARGED');
-      },
-
-      PerformingAction: action => {
-        if (Math.random() < 0.5) {
-          action.send('ACTION_PERFORMED');
-        } else {
-          action.send('TARGET_INVALIDATED');
-        }
-      },
+      AcquiringTask: action => {},
+      AcquiringTarget: action => {},
+      ApproachingTarget: action => {},
+      ChargingAction: action => {},
+      PerformingAction: action => {},
     },
   };
 };
-
-/* export const LonglostStarbase: IEntityDefinition<ILonglostEntity, ILonglostEntityStateMachine> = {
-  type: 'starbase',
-  machine: LonglostEntityStateMachine,
-  initialState: 'AcquiringTask',
-
-  actions: {
-    AcquiringTask: action => {
-      action.send('TASK_ACQUIRED');
-    },
-
-    AcquiringTarget: action => {
-      action.send('TARGET_ACQUIRED');
-    },
-
-    ApproachingTarget: action => {
-      action.send('TARGET_REACHED');
-    },
-
-    ChargingAction: action => {
-      action.send('ACTION_CHARGED');
-    },
-
-    PerformingAction: action => {
-      if (Math.random() < 0.5) {
-        action.send('ACTION_PERFORMED');
-      } else {
-        action.send('TARGET_INVALIDATED');
-      }
-    },
-  },
-};
- */
