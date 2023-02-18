@@ -18,8 +18,8 @@ export class Runtime {
 
   public readonly entities: Map<PropertyKey, IEntity> = new Map();
 
-  private _machines: Map<PropertyKey, IStateMachineDefinition> = new Map();
-  private _entityDefinitions: Map<PropertyKey, IEntityDefinition> = new Map();
+  private readonly _machines: Map<PropertyKey, IStateMachineDefinition> = new Map();
+  private readonly _entityDefinitions: Map<PropertyKey, IEntityDefinition> = new Map();
   private _time: number | undefined;
   private _deltaTime: number | undefined;
 
@@ -57,7 +57,7 @@ export class Runtime {
    * @param definition State machine definition to be registered.
    */
   public registerStateMachine(definition: IStateMachineDefinition) {
-    console.log('[runtime] Register state machine:', definition);
+    console.log('[runtime] Register machine:', definition.type);
     this._machines.set(definition.type, definition);
   }
 
@@ -66,7 +66,7 @@ export class Runtime {
    * @param definition Entity definition to be registered.
    */
   public registerEntity(definition: IEntityDefinition) {
-    console.log('[runtime] Register entity:', definition);
+    console.log('[runtime] Register entity: ', definition.type);
     this._entityDefinitions.set(definition.type, definition);
   }
 

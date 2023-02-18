@@ -1,9 +1,9 @@
 import { IEntity } from '@o8/core';
-import { Container } from 'pixi.js';
 import invariant from 'ts-invariant';
 import { IBridge } from './api/IBridge';
 import { IEngineConfig } from './api/IEngineConfig';
-import { IEntityViewModelDefinition } from './api/IEntityViewModelDefinition';
+import { IEntityViewModelDefinition } from './api/IEntityViewDefinition';
+import { EntityView } from './entities/EntityView';
 import { Renderer } from './renderer/Renderer';
 
 /**
@@ -13,7 +13,7 @@ export class Engine {
   private _bridge: IBridge | undefined;
   private _renderer: Renderer;
   private _viewDefinitions: Map<PropertyKey, IEntityViewModelDefinition> = new Map();
-  private _views: Map<PropertyKey, Container> = new Map();
+  private _views: Map<PropertyKey, EntityView> = new Map();
   private _syncTime: number;
   private _time: number;
 
@@ -30,11 +30,11 @@ export class Engine {
   }
 
   private update(dt: number) {
-    // this._time = this._syncTime + dt;
-    this._time = Date.now();
+    this._time = this._syncTime + dt;
+    // this._time = Date.now();
 
     for (const view of this._views.values()) {
-      (view as any).update(this._time);
+      view.update(this._time);
     }
 
     requestAnimationFrame(this.update.bind(this));
@@ -74,11 +74,7 @@ export class Engine {
   }
 
   private onEntityUpdated(entity: IEntity): void {
-    const view = this._views.get(entity.id);
-
-    if (view) {
-      (view as any).entity = entity;
-    }
+    // const view = this._views.get(entity.id);
   }
 
   /**

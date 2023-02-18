@@ -1,4 +1,4 @@
-import { IEntityViewModelDefinition } from './IEntityViewModelDefinition';
+import { IEntityViewModelDefinition } from './IEntityViewDefinition';
 
 export interface IEngineConfig {
   views: (() => IEntityViewModelDefinition)[];

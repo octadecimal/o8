@@ -1,72 +1,17 @@
 import { lerp } from '@o8/core';
-import { IEntityViewModelDefinition } from '@o8/engine';
-import { ILonglostEntity, ILonglostEntityStateMachine } from '@o8/game/longlost/core';
-import { Container, Graphics } from 'pixi.js';
+import { EntityView, IEntityViewModelDefinition as IEntityViewDefinition } from '@o8/engine';
+import { ILonglostEntity } from '@o8/game/longlost/core';
+import { clamp } from 'lodash';
+import { Graphics } from 'pixi.js';
 
-export const LonglostWandererViewModel = (): IEntityViewModelDefinition<ILonglostEntity, ILonglostEntityStateMachine> => {
+export const LonglostWandererViewDefinition = (): IEntityViewDefinition<ILonglostEntity> => {
   return {
     type: 'wanderer',
     view: LonglostWandererView,
-
-    defaults: {
-      position: {
-        x: 0,
-        y: 0,
-      },
-      rotation: 0,
-    },
-
-    enter: {
-      AcquiringTask: action => {
-        action.view = { ...action.state };
-      },
-
-      AcquiringTarget: action => {
-        action.view = { ...action.state };
-      },
-
-      ApproachingTarget: action => {
-        action.view = { ...action.state };
-      },
-
-      ChargingAction: action => {
-        action.view = { ...action.state };
-      },
-
-      PerformingAction: action => {
-        action.view = { ...action.state };
-      },
-    },
-
-    actions: {
-      AcquiringTask: action => {
-        //
-      },
-
-      AcquiringTarget: action => {
-        //
-      },
-
-      ApproachingTarget: action => {
-        //
-      },
-
-      ChargingAction: action => {
-        //
-      },
-
-      PerformingAction: action => {
-        //
-      },
-    },
   };
 };
 
-/**
- *
- */
-export class LonglostWandererView extends Container {
-  private _entity: ILonglostEntity;
+export class LonglostWandererView extends EntityView<ILonglostEntity> {
   private _shadow: Graphics;
   private _shape: Graphics;
 
@@ -77,20 +22,19 @@ export class LonglostWandererView extends Container {
    * Constructor.
    */
   public constructor(entity: ILonglostEntity) {
-    super();
-    this.entity = this._entity = entity;
+    super(entity);
 
     // Origin.
     this._origin = new Graphics();
     this._origin.beginFill(0x00ff00);
     this._origin.drawCircle(0, 0, 1);
-    // this.addChild(this._origin);
+    this.addChild(this._origin);
 
     // Target.
     this._target = new Graphics();
     this._target.beginFill(0xff0000);
     this._target.drawCircle(0, 0, 1);
-    // this.addChild(this._target);
+    this.addChild(this._target);
 
     // Shadow.
     this._shadow = new Graphics();
@@ -113,34 +57,26 @@ export class LonglostWandererView extends Container {
     this._shadow.rotation = entity.rotation;
   }
 
-  public get entity(): ILonglostEntity {
-    return this._entity;
-  }
-
-  public set entity(v: ILonglostEntity) {
-    this._entity = v;
-  }
-
   /**
    * Update tick.
    */
   public update(time: number) {
-    if (this._entity.state === 'ApproachingTarget') {
+    if (this.entity.state === 'ApproachingTarget') {
       // Get progress between origin and target.
-      const progress = Math.max(0, Math.min(1, (time - this._entity.task.start) / this._entity.task.time));
-      // console.log(progress);
+      const progress = clamp((time - this.entity.task.start) / this.entity.task.time, 0, 1);
 
       // Lerp from origin to target.
-      this._shadow.x = lerp(this._entity.origin.x, this._entity.target.x, progress);
-      this._shadow.y = lerp(this._entity.origin.y, this._entity.target.y, progress);
+      this._shadow.x = lerp(this.entity.origin.x, this.entity.target.x, progress);
+      this._shadow.y = lerp(this.entity.origin.y, this.entity.target.y, progress);
 
       // Debug
-      this._origin.x = this._entity.origin.x;
-      this._origin.y = this._entity.origin.y;
-      this._target.x = this._entity.target.x;
-      this._target.y = this._entity.target.y;
+      this._origin.x = this.entity.origin.x;
+      this._origin.y = this.entity.origin.y;
+      this._target.x = this.entity.target.x;
+      this._target.y = this.entity.target.y;
     }
 
+    // Step towards shadow.
     this._shape.x = lerp(this._shape.x, this._shadow.x, 0.025);
     this._shape.y = lerp(this._shape.y, this._shadow.y, 0.025);
   }
