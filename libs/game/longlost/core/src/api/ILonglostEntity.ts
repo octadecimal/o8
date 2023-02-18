@@ -24,12 +24,4 @@ export interface ILonglostEntity extends IEntity {
     start: number;
     time: number;
   };
-
-  // task?: PropertyKey;
-  // taskStart?: number;
-  // taskFinish?: number;
-
-  // target?: PropertyKey;
-  // targetX?: number;
-  // targetY?: number;
 }

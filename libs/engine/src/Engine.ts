@@ -7,7 +7,9 @@ import { EntityView } from './entities/EntityView';
 import { Renderer } from './renderer/Renderer';
 
 /**
- *
+ * Handles client-side rendering of entities. The engine is connected to a
+ * bridge, which abstracts local-driven and network-driven logic. THe engine
+ * is agnostic to whether the game is running locally or over the network.
  */
 export class Engine {
   private _bridge: IBridge | undefined;
@@ -17,18 +19,48 @@ export class Engine {
   private _syncTime: number;
   private _time: number;
 
+  /**
+   * Constructor.
+   * @param config Engine configuration.
+   */
   public constructor(config: IEngineConfig) {
     this._renderer = new Renderer();
     this._syncTime = Date.now();
     this._time = Date.now();
 
+    // Register entity view definitions.
     for (const entity of config.views) {
       this.registerEntity(entity());
     }
 
+    // Start updating.
     this.update(Date.now());
   }
 
+  /**
+   * Connects the engine to a bridge.
+   * @param bridge
+   */
+  public connect(bridge: IBridge) {
+    this._bridge = bridge;
+    this._bridge.onTimeSync.add(this.onTimeSync.bind(this));
+    this._bridge.onEntityCreated.add(this.onEntityCreated.bind(this));
+    this._bridge.onEntityUpdated.add(this.onEntityUpdated.bind(this));
+  }
+
+  /**
+   * Registers an entity definition.
+   * @param definition
+   */
+  public registerEntity(definition: IEntityViewModelDefinition) {
+    console.log('[engine] Register entity:', definition);
+    this._viewDefinitions.set(definition.type, definition);
+  }
+
+  /**
+   * Engine update tick.
+   * @param dt Delta time.
+   */
   private update(dt: number) {
     this._time = this._syncTime + dt;
     // this._time = Date.now();
@@ -40,39 +72,39 @@ export class Engine {
     requestAnimationFrame(this.update.bind(this));
   }
 
-  public registerEntity(definition: IEntityViewModelDefinition) {
-    console.log('[engine] Register entity:', definition);
-    this._viewDefinitions.set(definition.type, definition);
-  }
-
-  public connect(bridge: IBridge) {
-    this._bridge = bridge;
-    this._bridge.onTimeSync.add(this.onTimeSync.bind(this));
-    this._bridge.onEntityCreated.add(this.onEntityCreated.bind(this));
-    this._bridge.onEntityUpdated.add(this.onEntityUpdated.bind(this));
-  }
-
+  /**
+   * Bridge provided a time sync.
+   * @param currentTime
+   */
   private onTimeSync(currentTime: number) {
     console.log('[sync] Time:', currentTime);
     this._syncTime = currentTime;
   }
 
+  /**
+   * Bridge notified of an entity creation.
+   * @param entity
+   */
   private onEntityCreated(entity: IEntity): void {
     console.log('[engine] Creating entity view...');
 
-    // Get definition.
+    // Get entity view definition.
     const definition = this.getEntityDefinition(entity.type);
 
-    // Create view
+    // Create entity view.
     const view = new definition.view(entity);
 
-    // Add to stage.
+    // Add entity to renderer.
     this._renderer.addEntity(view);
 
     // Save view.
     this._views.set(entity.id, view);
   }
 
+  /**
+   * Received entity updated.
+   * @param entity
+   */
   private onEntityUpdated(entity: IEntity): void {
     // const view = this._views.get(entity.id);
   }

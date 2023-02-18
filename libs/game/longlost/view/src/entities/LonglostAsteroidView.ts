@@ -12,6 +12,10 @@ export const LonglostAsteroidViewDefinition = (): IEntityViewModelDefinition<Ent
 };
 
 export class LonglostAsteroidView extends LonglostEntityView<Entity> {
+  public constructor(entity: Entity) {
+    super(entity);
+  }
+
   public update(time: number): void {
     throw new Error('Method not implemented.');
   }
