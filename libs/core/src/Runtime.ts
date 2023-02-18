@@ -85,8 +85,11 @@ export class Runtime {
 
     // Create entity.
     const entity: IEntity = {
+      ...definition,
       id,
       type,
+      position: definition.defaults.position ?? { x: 0, y: 0 },
+      rotation: definition.defaults.rotation ?? 0,
       state: cloneDeep(definition.initialState),
       ...cloneDeep(definition.defaults),
       ...cloneDeep(initialState),
@@ -99,6 +102,12 @@ export class Runtime {
     this.onEntityCreated?.(entity);
 
     return entity as TEntity;
+  }
+
+  public getNearestEnemy(origin: IEntity) {
+    for (const entity of this.entities.values()) {
+      //
+    }
   }
 
   /**
@@ -156,20 +165,10 @@ export class Runtime {
     for (const entity of this.entities.values()) {
       const definition = this.getEntityDefinition(entity.type);
 
-      const e = this.getEntity(entity.id);
-
-      const payload: IStateMachineAction<any> = {
-        entity: e,
-        deltaTime: this._deltaTime,
-        currentTime: this._time ?? 0,
-        send: (event: PropertyKey) => {
-          this.sendEvent(entity.id, event);
-        },
-      };
-
       // Call entity state action.
       definition.actions[entity.state]({
         entity,
+        runtime: this,
         deltaTime: this._deltaTime,
         currentTime: this._time ?? 0,
         send: (event: PropertyKey) => {

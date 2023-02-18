@@ -1,3 +1,4 @@
+import { Runtime } from '../Runtime';
 import { IEntity } from './IEntity';
 import { IStateMachine } from './IStateMachine';
 
@@ -19,6 +20,11 @@ export interface IStateMachineAction<TEntity extends IEntity = any, TMachine ext
    * Delta time since last frame update.
    */
   deltaTime: number;
+
+  /**
+   * Reference to the game runtime.
+   */
+  runtime: Runtime;
 
   /**
    * A callback which can be used to send an even to the state machine

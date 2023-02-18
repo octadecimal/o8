@@ -1,10 +1,6 @@
 import { IEntity, IVector } from '@o8/core';
 
 export interface ILonglostEntity extends IEntity {
-  position: IVector;
-
-  rotation: number;
-
   origin: {
     entity?: PropertyKey;
     x: number;

@@ -29,6 +29,8 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
       AcquiringTarget: action => {
         const targetAcquired = true;
 
+        // action.runtime.getNearestEntity();
+
         if (targetAcquired) {
           // Snapshot entity origin.
           action.entity.origin = {
