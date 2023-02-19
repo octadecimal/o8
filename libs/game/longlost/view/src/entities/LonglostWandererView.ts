@@ -96,11 +96,11 @@ export class LonglostWandererView extends EntityView<ILonglostEntity> {
       const progress = clamp((time - this.entity.action.start) / this.entity.action.time, 0, 1);
 
       this._progressBG.beginFill(0x444444);
-      this._progressBG.drawRect(this._shape.x - 10 - 1, this._shape.y + 10 - 1, 22, 4);
+      this._progressBG.drawRect(this._shape.x - 10, this._shape.y + 10, 20, 1);
       this._progressBG.endFill();
 
       this._progress.beginFill(0x00ff00);
-      this._progress.drawRect(this._shape.x - 10, this._shape.y + 10, progress * 20, 2);
+      this._progress.drawRect(this._shape.x - 10, this._shape.y + 10, progress * 20, 1);
       this._progress.endFill();
     }
   }

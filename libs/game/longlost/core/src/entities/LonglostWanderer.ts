@@ -2,6 +2,7 @@ import { angleBetween, clamp, distanceBetween, IEntityDefinition, lerp } from '@
 import { ILonglostEntity, ILonglostEntityStateMachine, LonglostEntityStateMachine } from '@o8/game/longlost/core';
 import invariant from 'ts-invariant';
 import { hasFreeCapacity } from '../utils/hasFreeCapacity';
+import { transferEntireStorage, transferStorage } from '../utils/transferStorage';
 
 export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglostEntityStateMachine> => {
   return {
@@ -66,7 +67,7 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
           // Derive task time.
           const distance = distanceBetween(action.entity.origin, action.entity.target);
           action.entity.task.start = action.currentTime;
-          action.entity.task.time = distance * 20;
+          action.entity.task.time = distance * 30;
 
           action.send('TARGET_ACQUIRED');
         } else {
@@ -92,7 +93,7 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
         action.entity.action = {
           type: 'mine',
           start: action.currentTime,
-          time: 3000,
+          time: 1000,
         };
 
         action.send('ACTION_ACQUIRED');
@@ -121,15 +122,17 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
             if (action.entity.storage['iron'] >= action.entity.capacity) {
               action.send('TARGET_INVALIDATED');
             } else {
-              target.storage['iron'] -= 1;
-              action.entity.storage['iron'] += 1;
+              transferStorage(target, action.entity, { iron: 10 });
+              action.runtime.invalidateEntity(target);
               action.send('ACTION_PERFORMED');
             }
-            // Deposit
           } else {
-            target.storage['iron'] ??= 0;
-            target.storage['iron'] += action.entity.storage['iron'];
-            action.entity.storage['iron'] = 0;
+            // Deposit to target.
+            transferEntireStorage(action.entity, target);
+
+            // Invalidate target.
+            action.runtime.invalidateEntity(target);
+
             action.send('TARGET_INVALIDATED');
             console.log('Starbase:', target.storage['iron']);
           }

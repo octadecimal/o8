@@ -23,6 +23,8 @@ export class Runtime {
   private _time: number | undefined;
   private _deltaTime: number | undefined;
 
+  private _invalidatedEntities: IEntity[] = [];
+
   /**
    * Constructor.
    */
@@ -57,7 +59,7 @@ export class Runtime {
    * @param definition State machine definition to be registered.
    */
   public registerStateMachine(definition: IStateMachineDefinition) {
-    console.log('[runtime] Register machine:', definition.type);
+    console.log('[runtime] Machine:', definition.type);
     this._machines.set(definition.type, definition);
   }
 
@@ -66,7 +68,7 @@ export class Runtime {
    * @param definition Entity definition to be registered.
    */
   public registerEntity(definition: IEntityDefinition) {
-    console.log('[runtime] Register entity: ', definition.type);
+    console.log('[runtime] Entity: ', definition.type);
     this._entityDefinitions.set(definition.type, definition);
   }
 
@@ -188,6 +190,13 @@ export class Runtime {
         },
       });
     }
+
+    // Update invalidated entities.
+    for (const entity of this._invalidatedEntities) {
+      this.onEntityUpdated?.(entity);
+    }
+
+    this._invalidatedEntities = [];
   }
 
   /**
@@ -217,6 +226,14 @@ export class Runtime {
     const entity = this.entities.get(id);
     invariant(entity, `Entity not found: ${id.toString()}`);
     return entity as TEntity;
+  }
+
+  /**
+   *
+   * @param entity
+   */
+  public invalidateEntity(entity: IEntity) {
+    this._invalidatedEntities.push(entity);
   }
 
   /**

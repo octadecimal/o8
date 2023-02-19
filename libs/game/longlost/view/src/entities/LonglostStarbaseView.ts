@@ -31,5 +31,6 @@ export class LonglostStarbaseView extends LonglostEntityView<Entity> {
   public update(time: number): void {
     this._shape.x = this.entity.position.x;
     this._shape.y = this.entity.position.y;
+    this._shape.rotation = time / 10000;
   }
 }

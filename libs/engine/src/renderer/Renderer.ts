@@ -9,7 +9,7 @@ export class Renderer {
     const htmlCanvas = document.getElementById('game-canvas') as HTMLCanvasElement;
     invariant(htmlCanvas, 'Could not find game canvas.');
 
-    this._pixi = new PixiRenderer({ view: htmlCanvas });
+    this._pixi = new PixiRenderer({ view: htmlCanvas, antialias: true });
 
     this._stage = new Container();
 
