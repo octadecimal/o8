@@ -1,6 +1,8 @@
-import { IEntity, IVector } from '@o8/core';
+import { IEntity } from '@o8/core';
 
 export interface ILonglostEntity extends IEntity {
+  size: number;
+
   origin: {
     entity?: PropertyKey;
     x: number;

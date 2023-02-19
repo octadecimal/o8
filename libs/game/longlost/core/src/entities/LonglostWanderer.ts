@@ -1,4 +1,4 @@
-import { clamp, distanceBetween, IEntityDefinition, lerp } from '@o8/core';
+import { angleBetween, clamp, distanceBetween, IEntityDefinition, lerp } from '@o8/core';
 import { ILonglostEntity, ILonglostEntityStateMachine, LonglostEntityStateMachine } from '@o8/game/longlost/core';
 
 export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglostEntityStateMachine> => {
@@ -30,7 +30,7 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
         let targetAcquired = true;
 
         // Get nearest asteroid.
-        const asteroid = action.runtime.getNearestEntity(action.entity, 'asteroid');
+        const asteroid = action.runtime.getNearestEntity<ILonglostEntity>(action.entity, 'asteroid');
         targetAcquired = true;
 
         if (asteroid && targetAcquired) {
@@ -41,11 +41,14 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
             r: action.entity.rotation,
           };
 
-          // Set entity target.
+          // Get angle between entity and target.
+          const angle = angleBetween(action.entity.position, asteroid.position);
+
+          // Set entity target, accounting for target size.
           action.entity.target = {
             entity: asteroid.id,
-            x: asteroid.position.x,
-            y: asteroid.position.y,
+            x: asteroid.position.x - (asteroid.size + 30) * Math.cos(angle),
+            y: asteroid.position.y - (asteroid.size + 30) * Math.sin(angle),
           };
 
           // Derive task time.

@@ -9,6 +9,7 @@ export const LonglostAsteroid = (): IEntityDefinition<ILonglostEntity, ILonglost
     initialState: 'AcquiringTask',
 
     defaults: {
+      size: 10,
       position: {
         x: 0,
         y: 0,

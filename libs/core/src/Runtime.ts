@@ -104,8 +104,8 @@ export class Runtime {
     return entity as TEntity;
   }
 
-  public getNearestEntity(origin: IEntity, type: string): IEntity | undefined {
-    let closestEntity: IEntity | undefined = undefined;
+  public getNearestEntity<TEntity extends IEntity = IEntity>(origin: TEntity, type: string): TEntity | undefined {
+    let closestEntity: TEntity | undefined = undefined;
     let closestDistance = Number.POSITIVE_INFINITY;
 
     for (const entity of this.entities.values()) {
@@ -113,7 +113,7 @@ export class Runtime {
         const distance = distanceBetween(origin.position, entity.position);
 
         if (distance < closestDistance) {
-          closestEntity = entity;
+          closestEntity = entity as TEntity;
           closestDistance = distance;
         }
       }
