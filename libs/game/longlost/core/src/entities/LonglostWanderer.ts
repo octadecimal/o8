@@ -22,6 +22,8 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
 
     actions: {
       AcquiringTask: action => {
+        action.entity.action = undefined;
+
         const task = hasFreeCapacity(action.entity) ? 'gather' : 'deposit';
 
         action.entity.task = {
@@ -51,7 +53,8 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
           };
 
           // Get angle between entity and target.
-          const angle = angleBetween(action.entity.position, target.position);
+          const angleDisplacement = Math.random() * 2 - 1;
+          const angle = angleBetween(action.entity.position, target.position) + angleDisplacement;
 
           // Set entity target, accounting for target size.
           action.entity.target = {
@@ -63,7 +66,7 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
           // Derive task time.
           const distance = distanceBetween(action.entity.origin, action.entity.target);
           action.entity.task.start = action.currentTime;
-          action.entity.task.time = distance * 10;
+          action.entity.task.time = distance * 20;
 
           action.send('TARGET_ACQUIRED');
         } else {
@@ -86,13 +89,13 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
       },
 
       AcquiringAction: action => {
-        action.send('ACTION_ACQUIRED');
-
         action.entity.action = {
           type: 'mine',
           start: action.currentTime,
-          time: 1000,
+          time: 3000,
         };
+
+        action.send('ACTION_ACQUIRED');
       },
 
       ChargingAction: action => {
@@ -121,7 +124,6 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
               target.storage['iron'] -= 1;
               action.entity.storage['iron'] += 1;
               action.send('ACTION_PERFORMED');
-              console.log('Mine:', target.storage['iron']);
             }
             // Deposit
           } else {

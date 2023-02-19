@@ -1,6 +1,6 @@
 import { IEntityViewModelDefinition } from '@o8/engine';
 import { ILonglostEntity } from '@o8/game/longlost/core';
-import { Graphics } from 'pixi.js';
+import { Graphics, Text } from 'pixi.js';
 import { LonglostEntityView } from './LonglostEntityView';
 
 type Entity = ILonglostEntity;

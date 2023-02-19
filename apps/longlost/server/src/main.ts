@@ -79,18 +79,22 @@ runtime.onEntityUpdated = entity => {
 
 // -------------------------------------------------------------------------------
 
-// Create initial test entities.
-for (let i = 0; i < 1; i++) {
-  runtime.createEntity('wanderer');
-}
-
 // Create asteroids.
-for (let i = 0; i < 1; i++) {
+for (let i = 0; i < 10; i++) {
   const asteroid = runtime.createEntity<ILonglostEntity>('asteroid');
   asteroid.position = { x: Math.random() * 800, y: Math.random() * 600 };
 }
 
 // Create starbase.
-const starbase = runtime.createEntity<ILonglostEntity>('starbase');
-starbase.position.x = 400;
-starbase.position.y = 400;
+for (let i = 0; i < 4; i++) {
+  const starbase = runtime.createEntity<ILonglostEntity>('starbase');
+  starbase.position.x = Math.random() * 800;
+  starbase.position.y = Math.random() * 600;
+}
+
+// Create initial test entities.
+for (let i = 0; i < 200; i++) {
+  const wanderer = runtime.createEntity('wanderer');
+  wanderer.position.x = Math.random() * 800;
+  wanderer.position.y = Math.random() * 600;
+}

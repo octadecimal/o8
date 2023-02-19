@@ -2,7 +2,7 @@ import { lerp } from '@o8/core';
 import { EntityView, IEntityViewModelDefinition as IEntityViewDefinition } from '@o8/engine';
 import { ILonglostEntity } from '@o8/game/longlost/core';
 import { clamp } from 'lodash';
-import { Graphics } from 'pixi.js';
+import { Graphics, Text } from 'pixi.js';
 
 export const LonglostWandererViewDefinition = (): IEntityViewDefinition<ILonglostEntity> => {
   return {
@@ -17,6 +17,9 @@ export class LonglostWandererView extends EntityView<ILonglostEntity> {
 
   private _origin: Graphics;
   private _target: Graphics;
+
+  private _progress: Graphics;
+  private _progressBG: Graphics;
 
   /**
    * Constructor.
@@ -34,19 +37,25 @@ export class LonglostWandererView extends EntityView<ILonglostEntity> {
     this._target = new Graphics();
     this._target.beginFill(0xff0000);
     this._target.drawCircle(0, 0, 2);
-    this.addChild(this._target);
+    // this.addChild(this._target);
 
     // Shadow.
     this._shadow = new Graphics();
     this._shadow.beginFill(0x333333);
     this._shadow.drawCircle(0, 0, 2);
-    this.addChild(this._shadow);
+    // this.addChild(this._shadow);
 
     // Shape.
     this._shape = new Graphics();
     this._shape.beginFill(0xffffff);
     this._shape.drawCircle(0, 0, 2);
     this.addChild(this._shape);
+
+    // Progress.
+    this._progressBG = new Graphics();
+    this.addChild(this._progressBG);
+    this._progress = new Graphics();
+    this.addChild(this._progress);
 
     // Set initial state.
     this._shape.x = entity.position.x;
@@ -77,7 +86,22 @@ export class LonglostWandererView extends EntityView<ILonglostEntity> {
     }
 
     // Step towards shadow.
-    this._shape.x = lerp(this._shape.x, this._shadow.x, 0.025);
-    this._shape.y = lerp(this._shape.y, this._shadow.y, 0.025);
+    this._shape.x = lerp(this._shape.x, this._shadow.x, 0.045);
+    this._shape.y = lerp(this._shape.y, this._shadow.y, 0.045);
+
+    // Draw action progress.
+    this._progressBG.clear();
+    this._progress.clear();
+    if (this.entity.action) {
+      const progress = clamp((time - this.entity.action.start) / this.entity.action.time, 0, 1);
+
+      this._progressBG.beginFill(0x444444);
+      this._progressBG.drawRect(this._shape.x - 10 - 1, this._shape.y + 10 - 1, 22, 4);
+      this._progressBG.endFill();
+
+      this._progress.beginFill(0x00ff00);
+      this._progress.drawRect(this._shape.x - 10, this._shape.y + 10, progress * 20, 2);
+      this._progress.endFill();
+    }
   }
 }
