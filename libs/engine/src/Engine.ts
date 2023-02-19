@@ -5,6 +5,7 @@ import { IEngineConfig } from './api/IEngineConfig';
 import { IEntityViewModelDefinition } from './api/IEntityViewDefinition';
 import { EntityView } from './entities/EntityView';
 import { Renderer } from './renderer/Renderer';
+import { EngineSignals } from './signals/EngineSignals';
 
 /**
  * Handles client-side rendering of entities. The engine is connected to a
@@ -12,6 +13,8 @@ import { Renderer } from './renderer/Renderer';
  * is agnostic to whether the game is running locally or over the network.
  */
 export class Engine {
+  public readonly signals: EngineSignals = new EngineSignals();
+
   private _bridge: IBridge | undefined;
   private _renderer: Renderer;
   private _viewDefinitions: Map<PropertyKey, IEntityViewModelDefinition> = new Map();
@@ -96,6 +99,12 @@ export class Engine {
 
     // Add entity to renderer.
     this._renderer.addEntity(view);
+
+    // Listen to entity signals.
+    view.onClicked.add(entity => {
+      console.log('[ engine ] Clicked:', entity);
+      this.signals.onClicked.dispatch(entity);
+    });
 
     // Save view.
     this._views.set(entity.id, view);

@@ -25,7 +25,7 @@ export class LonglostStarbaseView extends LonglostEntityView<Entity> {
     this.addChild(this._shape);
 
     this._shape.interactive = true;
-    this._shape.on('pointerup', () => this.onClicked.dispatch(this));
+    this._shape.on('pointerup', () => this.onClicked.dispatch(entity.id));
   }
 
   public update(time: number): void {

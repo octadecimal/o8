@@ -3,7 +3,7 @@ import { Container } from 'pixi.js';
 import { Signal } from 'type-signals';
 
 export abstract class EntityView<TEntity extends IEntity = IEntity> extends Container {
-  public readonly onClicked: Signal<(view: this) => void> = new Signal();
+  public readonly onClicked: Signal<(id: PropertyKey) => void> = new Signal();
 
   protected entity: TEntity;
 

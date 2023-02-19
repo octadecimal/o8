@@ -30,6 +30,6 @@ export class Renderer {
   }
 
   private onWindowResized() {
-    this._pixi.resize(window.innerWidth, window.innerHeight - 150);
+    this._pixi.resize(window.innerWidth, window.innerHeight);
   }
 }

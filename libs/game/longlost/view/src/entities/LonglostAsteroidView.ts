@@ -24,8 +24,8 @@ export class LonglostAsteroidView extends LonglostEntityView<Entity> {
     this._shape.endFill();
     this.addChild(this._shape);
 
-    this._shape.interactive = true;
-    this._shape.on('pointerup', () => this.onClicked.dispatch(this));
+    this._shape.eventMode = 'dynamic';
+    this._shape.on('pointerup', () => this.onClicked.dispatch(entity.id));
   }
 
   public update(time: number): void {

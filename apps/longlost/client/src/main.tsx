@@ -1,4 +1,4 @@
-import { Engine, RemoteBridge, StandaloneBridge } from '@o8/engine';
+import { Engine, RemoteBridge } from '@o8/engine';
 import { configureCore } from '@o8/game/longlost/core';
 import { configureView } from '@o8/game/longlost/view';
 import { Sprite } from 'pixi.js';
@@ -24,9 +24,9 @@ for (let i = 0; i < 1000; i++) {
   // bridge.runtime.createEntity('wanderer');
 }
 
-const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement);
+const root = ReactDOM.createRoot(document.getElementById('game-gui') as HTMLElement);
 root.render(
   <StrictMode>
-    <App />
+    <App engine={engine} />
   </StrictMode>
 );
