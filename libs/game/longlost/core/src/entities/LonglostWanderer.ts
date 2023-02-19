@@ -1,5 +1,7 @@
 import { angleBetween, clamp, distanceBetween, IEntityDefinition, lerp } from '@o8/core';
 import { ILonglostEntity, ILonglostEntityStateMachine, LonglostEntityStateMachine } from '@o8/game/longlost/core';
+import invariant from 'ts-invariant';
+import { hasFreeCapacity } from '../utils/hasFreeCapacity';
 
 export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglostEntityStateMachine> => {
   return {
@@ -13,12 +15,17 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
         y: 0,
       },
       rotation: 0,
+
+      capacity: 10,
+      storage: {},
     },
 
     actions: {
       AcquiringTask: action => {
+        const task = hasFreeCapacity(action.entity) ? 'gather' : 'deposit';
+
         action.entity.task = {
-          type: 'wander',
+          type: task,
           start: -1,
           time: -1,
         };
@@ -27,13 +34,15 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
       },
 
       AcquiringTarget: action => {
-        let targetAcquired = true;
+        let target: ILonglostEntity | undefined;
 
-        // Get nearest asteroid.
-        const asteroid = action.runtime.getNearestEntity<ILonglostEntity>(action.entity, 'asteroid');
-        targetAcquired = true;
+        if (action.entity.task.type === 'deposit') {
+          target = action.runtime.getNearestEntity<ILonglostEntity>(action.entity, 'starbase');
+        } else {
+          target = action.runtime.getNearestEntity<ILonglostEntity>(action.entity, 'asteroid');
+        }
 
-        if (asteroid && targetAcquired) {
+        if (target) {
           // Snapshot entity origin.
           action.entity.origin = {
             x: action.entity.position.x,
@@ -42,13 +51,13 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
           };
 
           // Get angle between entity and target.
-          const angle = angleBetween(action.entity.position, asteroid.position);
+          const angle = angleBetween(action.entity.position, target.position);
 
           // Set entity target, accounting for target size.
           action.entity.target = {
-            entity: asteroid.id,
-            x: asteroid.position.x - (asteroid.size + 30) * Math.cos(angle),
-            y: asteroid.position.y - (asteroid.size + 30) * Math.sin(angle),
+            entity: target.id,
+            x: target.position.x - (target.size + 10) * Math.cos(angle),
+            y: target.position.y - (target.size + 10) * Math.sin(angle),
           };
 
           // Derive task time.
@@ -57,6 +66,8 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
           action.entity.task.time = distance * 10;
 
           action.send('TARGET_ACQUIRED');
+        } else {
+          console.log('No target found :(');
         }
       },
 
@@ -74,13 +85,52 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
         }
       },
 
+      AcquiringAction: action => {
+        action.send('ACTION_ACQUIRED');
+
+        action.entity.action = {
+          type: 'mine',
+          start: action.currentTime,
+          time: 1000,
+        };
+      },
+
       ChargingAction: action => {
-        action.send('ACTION_CHARGED');
+        if (action.currentTime >= action.entity.action!.start + action.entity.action!.time) {
+          action.send('ACTION_CHARGED');
+        }
       },
 
       PerformingAction: action => {
-        if (Math.random() < 0.85) {
-          action.send('ACTION_PERFORMED');
+        if (action.entity.target.entity) {
+          // Get target reference.
+          const target = action.runtime.getEntity<ILonglostEntity>(action.entity.target.entity);
+
+          action.entity.storage ??= {};
+          action.entity.storage['iron'] ??= 0;
+
+          // Remove from target storage.
+          invariant(target.storage, `Could not remove from target storage. Target does not have storage: ${String(action.entity.target.entity)}`);
+          invariant(action.entity.capacity);
+
+          // Gather
+          if (action.entity.task.type === 'gather') {
+            if (action.entity.storage['iron'] >= action.entity.capacity) {
+              action.send('TARGET_INVALIDATED');
+            } else {
+              target.storage['iron'] -= 1;
+              action.entity.storage['iron'] += 1;
+              action.send('ACTION_PERFORMED');
+              console.log('Mine:', target.storage['iron']);
+            }
+            // Deposit
+          } else {
+            target.storage['iron'] ??= 0;
+            target.storage['iron'] += action.entity.storage['iron'];
+            action.entity.storage['iron'] = 0;
+            action.send('TARGET_INVALIDATED');
+            console.log('Starbase:', target.storage['iron']);
+          }
         } else {
           action.send('TARGET_INVALIDATED');
         }

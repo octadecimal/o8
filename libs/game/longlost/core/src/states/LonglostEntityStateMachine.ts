@@ -5,6 +5,7 @@ type States =
   | "AcquiringTask"
   | "AcquiringTarget"
   | "ApproachingTarget"
+  | "AcquiringAction"
   | "ChargingAction"
   | "PerformingAction"
 
@@ -13,6 +14,7 @@ type Events =
   | 'TASK_ACQUIRED'
   | 'TARGET_ACQUIRED'
   | 'TARGET_REACHED'
+  | 'ACTION_ACQUIRED'
   | 'ACTION_CHARGED'
   | 'ACTION_PERFORMED'
   | 'TARGET_INVALIDATED'
@@ -40,7 +42,12 @@ export const LonglostEntityStateMachine: IStateMachineDefinition<States, Events>
     },
     ApproachingTarget: {
       on: {
-        TARGET_REACHED: 'ChargingAction',
+        TARGET_REACHED: 'AcquiringAction',
+      },
+    },
+    AcquiringAction: {
+      on: {
+        ACTION_ACQUIRED: 'ChargingAction',
       },
     },
     ChargingAction: {
@@ -50,7 +57,7 @@ export const LonglostEntityStateMachine: IStateMachineDefinition<States, Events>
     },
     PerformingAction: {
       on: {
-        ACTION_PERFORMED: 'ChargingAction',
+        ACTION_PERFORMED: 'AcquiringAction',
       },
     },
   },

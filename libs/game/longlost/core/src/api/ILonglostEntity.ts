@@ -22,4 +22,13 @@ export interface ILonglostEntity extends IEntity {
     start: number;
     time: number;
   };
+
+  action?: {
+    type: PropertyKey;
+    start: number;
+    time: number;
+  };
+
+  capacity?: number;
+  storage?: Record<PropertyKey, number>;
 }

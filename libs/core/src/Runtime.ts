@@ -213,10 +213,10 @@ export class Runtime {
    * Gets a reference to a concrete entity instance, throwing if none is found.
    * @param id  Entity definition tye.
    */
-  private getEntity(id: PropertyKey): IEntity {
-    const definition = this.entities.get(id);
-    invariant(definition, `Entity not found: ${id.toString()}`);
-    return definition;
+  public getEntity<TEntity extends IEntity = IEntity>(id: PropertyKey): TEntity {
+    const entity = this.entities.get(id);
+    invariant(entity, `Entity not found: ${id.toString()}`);
+    return entity as TEntity;
   }
 
   /**

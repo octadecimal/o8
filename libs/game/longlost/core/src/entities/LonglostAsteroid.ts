@@ -15,12 +15,18 @@ export const LonglostAsteroid = (): IEntityDefinition<ILonglostEntity, ILonglost
         y: 0,
       },
       rotation: 0,
+
+      capacity: 100,
+      storage: {
+        iron: 100,
+      },
     },
 
     actions: {
       AcquiringTask: action => {},
       AcquiringTarget: action => {},
       ApproachingTarget: action => {},
+      AcquiringAction: action => {},
       ChargingAction: action => {},
       PerformingAction: action => {},
     },

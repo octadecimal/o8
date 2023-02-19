@@ -14,12 +14,16 @@ export const LonglostStarbase = (): IEntityDefinition<ILonglostEntity, ILonglost
         y: 0,
       },
       rotation: 0,
+
+      size: 40,
+      storage: {},
     },
 
     actions: {
       AcquiringTask: action => {},
       AcquiringTarget: action => {},
       ApproachingTarget: action => {},
+      AcquiringAction: action => {},
       ChargingAction: action => {},
       PerformingAction: action => {},
     },

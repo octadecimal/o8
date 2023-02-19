@@ -1,5 +1,6 @@
 import { IEntity } from './api/IEntity';
 import { IEntityDefinition } from './api/IEntityDefinition';
+import { IRuntimeConfig } from './api/IRuntimeConfig';
 import { IStateMachineDefinition } from './api/IStateMachineDefinition';
 import { Runtime } from './Runtime';
 
@@ -14,34 +15,31 @@ type EntityEvents =
 | 'TURN_ON'
 | 'UNPLUG'
 
-const getSimpleStateMachineDefinition = () => {
-  const definition: IStateMachineDefinition<EntityStates, EntityEvents> = {
-    type: 'test-machine',
-    on: {
-      UNPLUG: 'PoweredOff',
-    },
-    states: {
-      PoweredOn: {
-        on: {
-          TURN_OFF: 'PoweredOff',
-        },
-      },
-      PoweredOff: {
-        on: {
-          TURN_ON: 'PoweredOn',
-        },
+const StateMachine: IStateMachineDefinition<EntityStates, EntityEvents> = {
+  type: 'test-machine',
+  on: {
+    UNPLUG: 'PoweredOff',
+  },
+  states: {
+    PoweredOn: {
+      on: {
+        TURN_OFF: 'PoweredOff',
       },
     },
-  };
-
-  return definition;
+    PoweredOff: {
+      on: {
+        TURN_ON: 'PoweredOn',
+      },
+    },
+  },
 };
 
-const getSimpleEntityDefinition = (machine: IStateMachineDefinition) => {
+const getSimpleEntityDefinition = () => {
   const definition: IEntityDefinition = {
     type: 'test-entity',
     initialState: 'PoweredOff',
-    machine: machine,
+    machine: StateMachine,
+    defaults: {},
     actions: {},
   };
 
@@ -50,9 +48,13 @@ const getSimpleEntityDefinition = (machine: IStateMachineDefinition) => {
 
 describe('Runtime', () => {
   let runtime: Runtime;
+  let config: IRuntimeConfig = {
+    machines: [StateMachine],
+    entities: [getSimpleEntityDefinition],
+  };
 
   beforeEach(() => {
-    runtime = new Runtime();
+    runtime = new Runtime(config);
   });
 
   afterEach(() => {
@@ -64,11 +66,11 @@ describe('Runtime', () => {
 
     beforeEach(() => {
       // Create machine definition.
-      const machineDefinition = getSimpleStateMachineDefinition();
+      const machineDefinition = StateMachine;
       runtime.registerStateMachine(machineDefinition);
 
       // Create entity definition.
-      const entityDefinition = getSimpleEntityDefinition(machineDefinition);
+      const entityDefinition = getSimpleEntityDefinition();
       runtime.registerEntity(entityDefinition);
 
       // Create entity.
@@ -93,11 +95,11 @@ describe('Runtime', () => {
 
     beforeEach(() => {
       // Create machine definition.
-      const machineDefinition = getSimpleStateMachineDefinition();
+      const machineDefinition = StateMachine;
       runtime.registerStateMachine(machineDefinition);
 
       // Create entity definition.
-      const entityDefinition = getSimpleEntityDefinition(machineDefinition);
+      const entityDefinition = getSimpleEntityDefinition();
       runtime.registerEntity(entityDefinition);
 
       // Create entity.
