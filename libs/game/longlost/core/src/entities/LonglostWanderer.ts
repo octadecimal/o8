@@ -1,4 +1,4 @@
-import { clamp, distance as distanceBetween, IEntityDefinition, lerp } from '@o8/core';
+import { clamp, distanceBetween, IEntityDefinition, lerp } from '@o8/core';
 import { ILonglostEntity, ILonglostEntityStateMachine, LonglostEntityStateMachine } from '@o8/game/longlost/core';
 
 export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglostEntityStateMachine> => {
@@ -27,11 +27,13 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
       },
 
       AcquiringTarget: action => {
-        const targetAcquired = true;
+        let targetAcquired = true;
 
-        // action.runtime.getNearestEntity();
+        // Get nearest asteroid.
+        const asteroid = action.runtime.getNearestEntity(action.entity, 'asteroid');
+        targetAcquired = true;
 
-        if (targetAcquired) {
+        if (asteroid && targetAcquired) {
           // Snapshot entity origin.
           action.entity.origin = {
             x: action.entity.position.x,
@@ -41,8 +43,9 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
 
           // Set entity target.
           action.entity.target = {
-            x: Math.random() * 800,
-            y: Math.random() * 600,
+            entity: asteroid.id,
+            x: asteroid.position.x,
+            y: asteroid.position.y,
           };
 
           // Derive task time.

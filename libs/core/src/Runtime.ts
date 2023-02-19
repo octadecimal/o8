@@ -1,11 +1,11 @@
 // import { nanoid } from 'nanoid';
+import { cloneDeep } from 'lodash';
 import invariant from 'ts-invariant';
 import { IEntity } from './api/IEntity';
 import { IEntityDefinition } from './api/IEntityDefinition';
 import { IRuntimeConfig } from './api/IRuntimeConfig';
-import { IStateMachineAction } from './api/IStateMachineAction';
 import { IStateMachineDefinition } from './api/IStateMachineDefinition';
-import { cloneDeep } from 'lodash';
+import { distanceBetween } from './math/distance';
 
 /**
  * The o8 runtime, which manages all entities and their states. The runtime
@@ -104,10 +104,22 @@ export class Runtime {
     return entity as TEntity;
   }
 
-  public getNearestEnemy(origin: IEntity) {
+  public getNearestEntity(origin: IEntity, type: string): IEntity | undefined {
+    let closestEntity: IEntity | undefined = undefined;
+    let closestDistance = Number.POSITIVE_INFINITY;
+
     for (const entity of this.entities.values()) {
-      //
+      if (entity.type === type) {
+        const distance = distanceBetween(origin.position, entity.position);
+
+        if (distance < closestDistance) {
+          closestEntity = entity;
+          closestDistance = distance;
+        }
+      }
     }
+
+    return closestEntity;
   }
 
   /**
