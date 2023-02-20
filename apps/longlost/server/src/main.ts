@@ -88,12 +88,14 @@ for (let i = 0; i < 1; i++) {
 // Create starbase.
 for (let i = 0; i < 1; i++) {
   const starbase = runtime.createEntity<ILonglostEntity>('starbase');
-  starbase.position.x = Math.random() * 800;
-  starbase.position.y = Math.random() * 600;
+  // starbase.position.x = Math.random() * 800;
+  // starbase.position.y = Math.random() * 600;
+  starbase.position.x = 1920 / 2;
+  starbase.position.y = 1080 / 2;
 }
 
 // Create initial test entities.
-for (let i = 0; i < 1; i++) {
+for (let i = 0; i < 2; i++) {
   const wanderer = runtime.createEntity('wanderer');
   wanderer.position.x = Math.random() * 800;
   wanderer.position.y = Math.random() * 600;
