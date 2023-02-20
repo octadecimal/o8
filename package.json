@@ -2,7 +2,10 @@
   "name": "o8",
   "version": "0.0.0",
   "license": "MIT",
-  "scripts": {},
+  "scripts": {
+    "deploy:server": "heroku container:push worker --app=longlost-server --recursive && heroku container:release worker --app=longlost-server",
+    "deploy:client": "heroku container:push web --app=longlost --recursive && heroku container:release web --app=longlost"
+  },
   "private": true,
   "dependencies": {
     "@hookstate/core": "^4.0.0",

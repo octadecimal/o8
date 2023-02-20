@@ -12,8 +12,8 @@ const app = express();
 app.use(cors());
 app.use('/assets', express.static(path.join(__dirname, 'assets')));
 
-app.get('/api', (req, res) => {
-  res.send({ message: 'Welcome to test-server!' });
+app.get('/', (req, res) => {
+  res.send({ message: 'Welcome to longlost-server!' });
 });
 
 const port = process.env.PORT || 3333;
@@ -28,9 +28,12 @@ const clients = new Map<string, Socket>();
 
 const io = new Server(server, {
   cors: {
-    origin: '*',
+    // origin: ['https://longlost.herokuapp.com', 'https://longlost.net'],
+    origin: 'https://longlost.net',
+    methods: ['GET', 'POST'],
   },
 });
+
 io.on('connection', socket => {
   clients.set(socket.id, socket);
 
@@ -95,7 +98,7 @@ for (let i = 0; i < 1; i++) {
 }
 
 // Create initial test entities.
-for (let i = 0; i < 2; i++) {
+for (let i = 0; i < 3; i++) {
   const wanderer = runtime.createEntity('wanderer');
   wanderer.position.x = Math.random() * 800;
   wanderer.position.y = Math.random() * 600;
