@@ -19,7 +19,7 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
       },
       rotation: 0,
 
-      capacity: 10,
+      capacity: 1,
       storage: {},
     },
 
@@ -64,6 +64,15 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
       },
 
       ApproachingTarget: action => {
+        // Get target.
+        const target = action.runtime.getEntityMaybe<ILonglostEntity>(action.entity.target?.entity);
+
+        // Exit if target no longer exists.
+        if (!target) {
+          action.send('TARGET_INVALIDATED');
+          return;
+        }
+
         // Get approach progress.
         const approachProgress = stepTowards(action.entity, action.currentTime);
 
@@ -86,6 +95,15 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
       },
 
       ChargingAction: action => {
+        // Get target.
+        const target = action.runtime.getEntityMaybe<ILonglostEntity>(action.entity.target?.entity);
+
+        // Exit if target no longer exists.
+        if (!target) {
+          action.send('TARGET_INVALIDATED');
+          return;
+        }
+
         if (isActionCharged(action.entity, action.currentTime)) {
           action.send('ACTION_CHARGED');
         }
@@ -112,7 +130,7 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
           }
 
           // Transfer storage: target -> entity
-          transferStorage(target, entity, { iron: 3 });
+          transferStorage(target, entity, { iron: 1 });
           action.runtime.invalidateEntity(target);
 
           // Capacity full.

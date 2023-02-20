@@ -86,8 +86,8 @@ export class LonglostWandererView extends EntityView<ILonglostEntity> {
     }
 
     // Step towards shadow.
-    this._shape.x = lerp(this._shape.x, this._shadow.x, 0.045);
-    this._shape.y = lerp(this._shape.y, this._shadow.y, 0.045);
+    this._shape.x = lerp(this._shape.x, this._shadow.x, 0.035);
+    this._shape.y = lerp(this._shape.y, this._shadow.y, 0.035);
 
     // Draw action progress.
     this._progressBG.clear();

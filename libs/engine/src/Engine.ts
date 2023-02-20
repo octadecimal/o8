@@ -49,6 +49,7 @@ export class Engine {
     this._bridge.onTimeSync.add(this.onTimeSync.bind(this));
     this._bridge.onEntityCreated.add(this.onEntityCreated.bind(this));
     this._bridge.onEntityUpdated.add(this.onEntityUpdated.bind(this));
+    this._bridge.onEntityDeleted.add(this.onEntityDeleted.bind(this));
     this._bridge.onDisconnected.add(this.onDisconnected.bind(this));
   }
 
@@ -118,6 +119,20 @@ export class Engine {
   private onEntityUpdated(entity: IEntity): void {
     const view = this._views.get(entity.id);
     view?.updateEntity(entity);
+  }
+
+  /**
+   * Received entity deleted.
+   * @param id
+   */
+  private onEntityDeleted(id: PropertyKey): void {
+    const view = this._views.get(id);
+
+    if (view) {
+      view.removeFromParent();
+      view.destroy();
+      this._views.delete(id);
+    }
   }
 
   /**

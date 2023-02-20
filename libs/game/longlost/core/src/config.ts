@@ -1,12 +1,13 @@
 import { IRuntimeConfig } from '@o8/core';
+import { LonglostAsteroid } from './entities/LonglostAsteroid';
 import { LonglostStarbase } from './entities/LonglostStarbase';
 import { LonglostWanderer } from './entities/LonglostWanderer';
 import { LonglostEntityStateMachine } from './states/LonglostEntityStateMachine';
-import { LonglostAsteroid } from './entities/LonglostAsteroid';
+import { LonglostStaticEntityStateMachine } from './states/LonglostStaticEntityStateMachine';
 
 export const configureCore = (): IRuntimeConfig => {
   return {
-    machines: [LonglostEntityStateMachine],
+    machines: [LonglostEntityStateMachine, LonglostStaticEntityStateMachine],
     entities: [LonglostStarbase, LonglostWanderer, LonglostAsteroid],
   };
 };

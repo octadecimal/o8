@@ -1,12 +1,13 @@
 import { IEntityDefinition } from '@o8/core';
 import { ILonglostEntity } from '../api/ILonglostEntity';
-import { ILonglostEntityStateMachine, LonglostEntityStateMachine } from '../states/LonglostEntityStateMachine';
+import { ILonglostStaticEntityStateMachine, LonglostStaticEntityStateMachine } from '../states/LonglostStaticEntityStateMachine';
+import { getUsedCapacity } from '../utils/getUsedCapacity';
 
-export const LonglostAsteroid = (): IEntityDefinition<ILonglostEntity, ILonglostEntityStateMachine> => {
+export const LonglostAsteroid = (): IEntityDefinition<ILonglostEntity, ILonglostStaticEntityStateMachine> => {
   return {
     type: 'asteroid',
-    machine: LonglostEntityStateMachine,
-    initialState: 'AcquiringTask',
+    machine: LonglostStaticEntityStateMachine,
+    initialState: 'Idling',
 
     defaults: {
       size: 10,
@@ -18,17 +19,23 @@ export const LonglostAsteroid = (): IEntityDefinition<ILonglostEntity, ILonglost
 
       capacity: 1_000_000,
       storage: {
-        iron: 100_000,
+        iron: 10,
       },
     },
 
     actions: {
-      AcquiringTask: action => {},
-      AcquiringTarget: action => {},
-      ApproachingTarget: action => {},
-      AcquiringAction: action => {},
-      ChargingAction: action => {},
-      PerformingAction: action => {},
+      Idling: action => {
+        const usedCapacity = getUsedCapacity(action.entity);
+        if (usedCapacity <= 0) {
+          action.send('DESTROY');
+          return;
+        }
+
+        action.entity.size = usedCapacity;
+      },
+      Destroying: action => {
+        action.runtime.destroyEntity(action.entity.id);
+      },
     },
   };
 };

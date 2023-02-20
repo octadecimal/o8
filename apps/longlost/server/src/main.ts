@@ -28,7 +28,7 @@ const clients = new Map<string, Socket>();
 
 const io = new Server(server, {
   cors: {
-    origin: ['https://longlost.herokuapp.com', 'https://longlost.net', 'http://localhost:4200'],
+    origin: ['https://longlost.herokuapp.com', 'https://longlost.net', 'https://www.longlost.net', 'http://localhost:4200'],
     // origin: 'https://longlost.net',
     methods: ['GET', 'POST'],
   },
@@ -80,26 +80,55 @@ runtime.onEntityUpdated = entity => {
   }
 };
 
+runtime.onEntityDeleted = id => {
+  for (const client of clients.values()) {
+    client.emit('delete-entity', id);
+  }
+};
+
 // -------------------------------------------------------------------------------
 
+const VIEW_WIDTH = 1920;
+const VIEW_HEIGHT = 1080;
+
 // Create asteroids.
-for (let i = 0; i < 1; i++) {
-  const asteroid = runtime.createEntity<ILonglostEntity>('asteroid');
-  asteroid.position = { x: Math.random() * 800, y: Math.random() * 600 };
+for (let i = 0; i < 20; i++) {
+  runtime.createEntity<ILonglostEntity>('asteroid', {
+    position: {
+      x: Math.random() * VIEW_WIDTH,
+      y: Math.random() * VIEW_HEIGHT,
+    },
+  });
 }
 
 // Create starbase.
-for (let i = 0; i < 1; i++) {
-  const starbase = runtime.createEntity<ILonglostEntity>('starbase');
-  // starbase.position.x = Math.random() * 800;
-  // starbase.position.y = Math.random() * 600;
-  starbase.position.x = 1920 / 2;
-  starbase.position.y = 1080 / 2;
+for (let i = 0; i < 3; i++) {
+  runtime.createEntity<ILonglostEntity>('starbase', {
+    position: {
+      // x: Math.random() * VIEW_WIDTH,
+      // y: Math.random() * VIEW_HEIGHT,
+      x: VIEW_WIDTH / 2,
+      y: VIEW_HEIGHT / 2,
+    },
+  });
 }
 
 // Create initial test entities.
-for (let i = 0; i < 3; i++) {
-  const wanderer = runtime.createEntity('wanderer');
-  wanderer.position.x = Math.random() * 800;
-  wanderer.position.y = Math.random() * 600;
+for (let i = 0; i < 20; i++) {
+  runtime.createEntity('wanderer', {
+    position: {
+      x: Math.random() * VIEW_WIDTH,
+      y: Math.random() * VIEW_HEIGHT,
+    },
+  });
 }
+
+setInterval(() => {
+  runtime.createEntity<ILonglostEntity>('asteroid', {
+    position: {
+      x: Math.random() * VIEW_WIDTH,
+      y: Math.random() * VIEW_HEIGHT,
+    },
+    size: 10,
+  });
+}, 10000);

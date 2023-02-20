@@ -15,7 +15,7 @@ export const LonglostStarbase = (): IEntityDefinition<ILonglostEntity, ILonglost
       },
       rotation: 0,
 
-      size: 40,
+      size: 25,
       storage: {},
     },
 

@@ -7,6 +7,8 @@ import { IRuntimeConfig } from './api/IRuntimeConfig';
 import { IStateMachineDefinition } from './api/IStateMachineDefinition';
 import { distanceBetween } from './math/distance';
 
+let NEXT_ID = 0;
+
 /**
  * The o8 runtime, which manages all entities and their states. The runtime
  * allows for game logic to be managed locally for single player games, or
@@ -15,6 +17,7 @@ import { distanceBetween } from './math/distance';
 export class Runtime {
   public onEntityCreated?: (entity: IEntity) => void;
   public onEntityUpdated?: (entity: IEntity) => void;
+  public onEntityDeleted?: (id: PropertyKey) => void;
 
   public readonly entities: Map<PropertyKey, IEntity> = new Map();
 
@@ -60,6 +63,7 @@ export class Runtime {
    */
   public registerStateMachine(definition: IStateMachineDefinition) {
     console.log('[runtime] Machine:', definition.type);
+    invariant(!this._machines.has(definition.type), `Machine definition already registered: ${String(definition.type)}`);
     this._machines.set(definition.type, definition);
   }
 
@@ -69,6 +73,7 @@ export class Runtime {
    */
   public registerEntity(definition: IEntityDefinition) {
     console.log('[runtime] Entity: ', definition.type);
+    invariant(!this._entityDefinitions.has(definition.type), `Entity definition already registered: ${String(definition.type)}`);
     this._entityDefinitions.set(definition.type, definition);
   }
 
@@ -77,12 +82,12 @@ export class Runtime {
    * @param type Entity definition type to be create entity from.
    * @param initialState Initial state of entity, useful for re-loading an entity.
    */
-  public createEntity<TEntity extends IEntity = IEntity>(type: PropertyKey, initialState?: TEntity): TEntity {
+  public createEntity<TEntity extends IEntity = IEntity>(type: PropertyKey, initialState?: Partial<TEntity>): TEntity {
     // Get entity definition.
     const definition = this.getEntityDefinition(type);
 
     // Generate entity id.
-    const id = this.entities.size + 1;
+    const id = NEXT_ID++;
     // const id = nanoid();
 
     // Create entity.
@@ -104,6 +109,12 @@ export class Runtime {
     this.onEntityCreated?.(entity);
 
     return entity as TEntity;
+  }
+
+  public destroyEntity(id: PropertyKey) {
+    invariant(this.entities.has(id), `Cannot destroy entity. Entity not found: ${String(id)}`);
+    this.entities.delete(id);
+    this.onEntityDeleted?.(id);
   }
 
   public getNearestEntity<TEntity extends IEntity = IEntity>(origin: TEntity, type: string): TEntity | undefined {
