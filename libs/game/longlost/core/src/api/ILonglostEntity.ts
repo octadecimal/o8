@@ -29,6 +29,6 @@ export interface ILonglostEntity extends IEntity {
     time: number;
   };
 
-  capacity?: number;
-  storage?: Record<PropertyKey, number>;
+  capacity: number;
+  storage: Record<PropertyKey, number>;
 }

@@ -48,7 +48,7 @@ export class LonglostWandererView extends EntityView<ILonglostEntity> {
     // Shape.
     this._shape = new Graphics();
     this._shape.beginFill(0xffffff);
-    this._shape.drawCircle(0, 0, 2);
+    this._shape.drawCircle(0, 0, 1);
     this.addChild(this._shape);
 
     // Progress.
@@ -96,11 +96,11 @@ export class LonglostWandererView extends EntityView<ILonglostEntity> {
       const progress = clamp((time - this.entity.action.start) / this.entity.action.time, 0, 1);
 
       this._progressBG.beginFill(0x444444);
-      this._progressBG.drawRect(this._shape.x - 10, this._shape.y + 10, 20, 1);
+      this._progressBG.drawRect(this._shape.x - 5, this._shape.y + 5, 10, 1);
       this._progressBG.endFill();
 
       this._progress.beginFill(0x00ff00);
-      this._progress.drawRect(this._shape.x - 10, this._shape.y + 10, progress * 20, 1);
+      this._progress.drawRect(this._shape.x - 5, this._shape.y + 5, progress * 10, 1);
       this._progress.endFill();
     }
   }

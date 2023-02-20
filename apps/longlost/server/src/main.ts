@@ -80,7 +80,7 @@ runtime.onEntityUpdated = entity => {
 // -------------------------------------------------------------------------------
 
 // Create asteroids.
-for (let i = 0; i < 1; i++) {
+for (let i = 0; i < 10; i++) {
   const asteroid = runtime.createEntity<ILonglostEntity>('asteroid');
   asteroid.position = { x: Math.random() * 800, y: Math.random() * 600 };
 }
@@ -93,7 +93,7 @@ for (let i = 0; i < 1; i++) {
 }
 
 // Create initial test entities.
-for (let i = 0; i < 10; i++) {
+for (let i = 0; i < 1000; i++) {
   const wanderer = runtime.createEntity('wanderer');
   wanderer.position.x = Math.random() * 800;
   wanderer.position.y = Math.random() * 600;

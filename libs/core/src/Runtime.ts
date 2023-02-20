@@ -128,7 +128,7 @@ export class Runtime {
    * Starts the runtime.
    */
   public start(): void {
-    setInterval(this.update.bind(this), 250);
+    setInterval(this.update.bind(this), 100);
   }
 
   /**
@@ -225,6 +225,19 @@ export class Runtime {
   public getEntity<TEntity extends IEntity = IEntity>(id: PropertyKey): TEntity {
     const entity = this.entities.get(id);
     invariant(entity, `Entity not found: ${id.toString()}`);
+    return entity as TEntity;
+  }
+
+  /**
+   * Gets a reference to a concrete entity instance, throwing if none is found.
+   * @param id  Entity definition tye.
+   */
+  public getEntityMaybe<TEntity extends IEntity = IEntity>(id: PropertyKey | undefined): TEntity | undefined {
+    if (id === undefined) {
+      return undefined;
+    }
+
+    const entity = this.entities.get(id);
     return entity as TEntity;
   }
 

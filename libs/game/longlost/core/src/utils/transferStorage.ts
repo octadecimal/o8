@@ -14,8 +14,6 @@ export const transferEntireStorage = (source: ILonglostEntity, destination: ILon
     // Remove from source.
     source.storage[key] = 0;
   }
-
-  console.log(source.id, source.storage, destination.id, destination.storage);
 };
 
 export const transferStorage = (source: ILonglostEntity, destination: ILonglostEntity, transfer: Record<string, number>) => {
@@ -35,7 +33,5 @@ export const transferStorage = (source: ILonglostEntity, destination: ILonglostE
 
     // Remove from source.
     source.storage[key] -= transferAmount;
-
-    console.log(source.id, source.storage, destination.id, destination.storage);
   }
 };

@@ -1,7 +1,11 @@
-import { angleBetween, clamp, distanceBetween, IEntityDefinition, lerp } from '@o8/core';
+import { IEntityDefinition } from '@o8/core';
 import { ILonglostEntity, ILonglostEntityStateMachine, LonglostEntityStateMachine } from '@o8/game/longlost/core';
-import invariant from 'ts-invariant';
+import { getPositionNearTarget } from '../utils/getPositionNearTarget';
+import { getTravelTime } from '../utils/getTravelTime';
 import { hasFreeCapacity } from '../utils/hasFreeCapacity';
+import { isActionCharged } from '../utils/isActionCharged';
+import { setTarget } from '../utils/setTarget';
+import { stepTowards } from '../utils/stepTowards';
 import { transferEntireStorage, transferStorage } from '../utils/transferStorage';
 
 export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglostEntityStateMachine> => {
@@ -25,118 +29,111 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
       AcquiringTask: action => {
         action.entity.action = undefined;
 
+        // Get gather/deposit task, based on if entity has free capacity.
         const task = hasFreeCapacity(action.entity) ? 'gather' : 'deposit';
 
+        // Set task.
         action.entity.task = {
           type: task,
           start: -1,
           time: -1,
         };
 
+        // Task acquired.
         action.send('TASK_ACQUIRED');
       },
 
       AcquiringTarget: action => {
+        const entity = action.entity;
+
         let target: ILonglostEntity | undefined;
 
-        if (action.entity.task.type === 'deposit') {
-          target = action.runtime.getNearestEntity<ILonglostEntity>(action.entity, 'starbase');
+        // Get target.
+        if (entity.task.type === 'deposit') {
+          target = action.runtime.getNearestEntity<ILonglostEntity>(entity, 'starbase');
         } else {
-          target = action.runtime.getNearestEntity<ILonglostEntity>(action.entity, 'asteroid');
+          target = action.runtime.getNearestEntity<ILonglostEntity>(entity, 'asteroid');
         }
 
+        // Handle target.
         if (target) {
-          // Snapshot entity origin.
-          action.entity.origin = {
-            x: action.entity.position.x,
-            y: action.entity.position.y,
-            r: action.entity.rotation,
-          };
+          // Set target.
+          setTarget(entity, target, action.currentTime);
 
-          // Get angle between entity and target.
-          const angleDisplacement = Math.random() * 2 - 1;
-          const angle = angleBetween(action.entity.position, target.position) + angleDisplacement;
-
-          // Set entity target, accounting for target size.
-          action.entity.target = {
-            entity: target.id,
-            x: target.position.x - (target.size + 10) * Math.cos(angle),
-            y: target.position.y - (target.size + 10) * Math.sin(angle),
-          };
-
-          // Derive task time.
-          const distance = distanceBetween(action.entity.origin, action.entity.target);
-          action.entity.task.start = action.currentTime;
-          action.entity.task.time = distance * 30;
-
+          // Target acquired.
           action.send('TARGET_ACQUIRED');
-        } else {
-          console.log('No target found :(');
         }
       },
 
       ApproachingTarget: action => {
-        // Get task progress.
-        const progress = clamp((action.currentTime - action.entity.task.start) / action.entity.task.time);
-
-        // Lerp from origin to target.
-        action.entity.position.x = lerp(action.entity.origin.x, action.entity.target.x, progress);
-        action.entity.position.y = lerp(action.entity.origin.y, action.entity.target.y, progress);
+        // Get approach progress.
+        const approachProgress = stepTowards(action.entity, action.currentTime);
 
         // Check if target reached.
-        if (progress >= 1) {
+        if (approachProgress >= 1) {
           action.send('TARGET_REACHED');
         }
       },
 
       AcquiringAction: action => {
+        // Acquire action.
         action.entity.action = {
           type: 'mine',
           start: action.currentTime,
           time: 1000,
         };
 
+        // Action acquired.
         action.send('ACTION_ACQUIRED');
       },
 
       ChargingAction: action => {
-        if (action.currentTime >= action.entity.action!.start + action.entity.action!.time) {
+        if (isActionCharged(action.entity, action.currentTime)) {
           action.send('ACTION_CHARGED');
         }
       },
 
       PerformingAction: action => {
-        if (action.entity.target.entity) {
-          // Get target reference.
-          const target = action.runtime.getEntity<ILonglostEntity>(action.entity.target.entity);
+        const entity = action.entity;
 
-          action.entity.storage ??= {};
-          action.entity.storage['iron'] ??= 0;
+        // Get target.
+        const target = action.runtime.getEntityMaybe<ILonglostEntity>(action.entity.target?.entity);
 
-          // Remove from target storage.
-          invariant(target.storage, `Could not remove from target storage. Target does not have storage: ${String(action.entity.target.entity)}`);
-          invariant(action.entity.capacity);
+        // Exit if target no longer exists.
+        if (!target) {
+          action.send('TARGET_INVALIDATED');
+          return;
+        }
 
-          // Gather
-          if (action.entity.task.type === 'gather') {
-            if (action.entity.storage['iron'] >= action.entity.capacity) {
-              action.send('TARGET_INVALIDATED');
-            } else {
-              transferStorage(target, action.entity, { iron: 10 });
-              action.runtime.invalidateEntity(target);
-              action.send('ACTION_PERFORMED');
-            }
-          } else {
-            // Deposit to target.
-            transferEntireStorage(action.entity, target);
-
-            // Invalidate target.
-            action.runtime.invalidateEntity(target);
-
+        // Withdraw.
+        if (entity.task.type === 'gather') {
+          // Capacity full.
+          if (!hasFreeCapacity(entity)) {
             action.send('TARGET_INVALIDATED');
-            console.log('Starbase:', target.storage['iron']);
+            return;
           }
-        } else {
+
+          // Transfer storage: target -> entity
+          transferStorage(target, entity, { iron: 3 });
+          action.runtime.invalidateEntity(target);
+
+          // Capacity full.
+          if (!hasFreeCapacity(entity)) {
+            action.send('TARGET_INVALIDATED');
+            return;
+          }
+
+          // Action performed.
+          action.send('ACTION_PERFORMED');
+        }
+
+        // Deposit.
+        if (entity.task.type === 'deposit') {
+          // Deposit to target.
+          transferEntireStorage(entity, target);
+          action.runtime.invalidateEntity(target);
+
+          // Target invalidated.
           action.send('TARGET_INVALIDATED');
         }
       },

@@ -16,9 +16,9 @@ export const LonglostAsteroid = (): IEntityDefinition<ILonglostEntity, ILonglost
       },
       rotation: 0,
 
-      capacity: 100000,
+      capacity: 10000000,
       storage: {
-        iron: 10000,
+        iron: 100000,
       },
     },
 
