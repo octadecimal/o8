@@ -49,6 +49,7 @@ export class Engine {
     this._bridge.onTimeSync.add(this.onTimeSync.bind(this));
     this._bridge.onEntityCreated.add(this.onEntityCreated.bind(this));
     this._bridge.onEntityUpdated.add(this.onEntityUpdated.bind(this));
+    this._bridge.onDisconnected.add(this.onDisconnected.bind(this));
   }
 
   /**
@@ -117,6 +118,18 @@ export class Engine {
   private onEntityUpdated(entity: IEntity): void {
     const view = this._views.get(entity.id);
     view?.updateEntity(entity);
+  }
+
+  /**
+   * Bridge disconnected.
+   */
+  private onDisconnected(): void {
+    console.log('[Engine] Disconnected.');
+    for (const view of this._views.values()) {
+      view.removeFromParent();
+      view.destroy();
+    }
+    this._views = new Map();
   }
 
   /**

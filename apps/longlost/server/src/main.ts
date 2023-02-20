@@ -28,8 +28,8 @@ const clients = new Map<string, Socket>();
 
 const io = new Server(server, {
   cors: {
-    // origin: ['https://longlost.herokuapp.com', 'https://longlost.net'],
-    origin: 'https://longlost.net',
+    origin: ['https://longlost.herokuapp.com', 'https://longlost.net', 'http://localhost:4200'],
+    // origin: 'https://longlost.net',
     methods: ['GET', 'POST'],
   },
 });

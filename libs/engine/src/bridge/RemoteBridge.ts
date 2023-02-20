@@ -10,6 +10,7 @@ export class RemoteBridge implements IBridge {
   public readonly onTimeSync = new Signal<(currentTime: number) => void>();
   public readonly onEntityCreated = new Signal<(entity: IEntity) => void>();
   public readonly onEntityUpdated = new Signal<(entity: IEntity) => void>();
+  public readonly onDisconnected = new Signal<() => void>();
 
   // public readonly runtime: Runtime;
   private readonly _socket: Socket;
@@ -18,16 +19,19 @@ export class RemoteBridge implements IBridge {
    * Constructor.
    */
   public constructor(config: IRuntimeConfig) {
-    // this._socket = connect('http://localhost:3333');
     console.log('Connecting...');
-    this._socket = connect('https://longlost-server.herokuapp.com');
+    this._socket = connect('http://localhost:3333');
+    // this._socket = connect('https://longlost-server.herokuapp.com');
 
     this._socket.on('connect', () => {
       console.log('Connected.');
       this._socket.send('hello');
     });
 
-    this._socket.on('disconnect', () => console.log('Disconnected.'));
+    this._socket.on('disconnect', () => {
+      console.log('Disconnected.');
+      this.onDisconnected.dispatch();
+    });
 
     this._socket.on('handshake', (time: number) => {
       console.log('[handshake]', Date.now() - time);
