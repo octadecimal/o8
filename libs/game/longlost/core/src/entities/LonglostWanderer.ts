@@ -1,7 +1,5 @@
 import { IEntityDefinition } from '@o8/core';
 import { ILonglostEntity, ILonglostEntityStateMachine, LonglostEntityStateMachine } from '@o8/game/longlost/core';
-import { getPositionNearTarget } from '../utils/getPositionNearTarget';
-import { getTravelTime } from '../utils/getTravelTime';
 import { hasFreeCapacity } from '../utils/hasFreeCapacity';
 import { isActionCharged } from '../utils/isActionCharged';
 import { setTarget } from '../utils/setTarget';
@@ -125,6 +123,7 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
 
           // Action performed.
           action.send('ACTION_PERFORMED');
+          return;
         }
 
         // Deposit.
