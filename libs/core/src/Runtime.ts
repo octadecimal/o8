@@ -1,4 +1,3 @@
-// import { nanoid } from 'nanoid';
 import { cloneDeep } from 'lodash';
 import invariant from 'ts-invariant';
 import { IEntity } from './api/IEntity';
@@ -88,11 +87,10 @@ export class Runtime {
 
     // Generate entity id.
     const id = NEXT_ID++;
-    // const id = nanoid();
+    // const id = nanoid(8);
 
     // Create entity.
     const entity: IEntity = {
-      ...definition,
       id,
       type,
       position: definition.defaults.position ?? { x: 0, y: 0 },
