@@ -16,6 +16,7 @@ let NEXT_ID = 0;
 export class Runtime {
   public onEntityCreated?: (entity: IEntity) => void;
   public onEntityUpdated?: (entity: IEntity) => void;
+  public onEntityMerged?: (id: PropertyKey, incoming: Partial<IEntity>) => void;
   public onEntityDeleted?: (id: PropertyKey) => void;
 
   public readonly entities: Map<PropertyKey, IEntity> = new Map();
@@ -154,7 +155,7 @@ export class Runtime {
     if (machineDefinition.on) {
       if (machineDefinition.on[event]) {
         entity.state = machineDefinition.on[event];
-        this.onEntityUpdated?.(entity);
+        this.updateEntity(entity);
         return;
       }
     }
@@ -163,13 +164,22 @@ export class Runtime {
     for (const stateName of Object.keys(machineDefinition.states)) {
       if (machineDefinition.states[stateName].on?.[event]) {
         entity.state = machineDefinition.states[stateName].on?.[event];
-        this.onEntityUpdated?.(entity);
-
-        // Log events.
-        // console.log(event.toString().padEnd(18), entity.state.toString().padEnd(20), entity.id /* , entity */);
+        this.updateEntity(entity);
         return;
       }
     }
+  }
+
+  public mergeEntity(id: PropertyKey, incoming: Partial<IEntity>) {
+    const current = this.getEntity(id);
+    this.entities.set(id, { ...current, ...incoming });
+    console.log('[merge]', id, incoming);
+
+    this.onEntityMerged?.(id, incoming);
+  }
+
+  private updateEntity(entity: IEntity) {
+    this.onEntityUpdated?.(entity);
   }
 
   /**
@@ -202,7 +212,7 @@ export class Runtime {
 
     // Update invalidated entities.
     for (const entity of this._invalidatedEntities) {
-      this.onEntityUpdated?.(entity);
+      this.updateEntity(entity);
     }
 
     this._invalidatedEntities = [];

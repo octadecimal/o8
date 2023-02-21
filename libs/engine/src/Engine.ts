@@ -15,10 +15,13 @@ import { EngineSignals } from './signals/EngineSignals';
 export class Engine {
   public readonly signals: EngineSignals = new EngineSignals();
 
-  private _bridge: IBridge | undefined;
   private _renderer: Renderer;
-  private _viewDefinitions: Map<PropertyKey, IEntityViewModelDefinition> = new Map();
+  private _bridge: IBridge | undefined;
+
   private _views: Map<PropertyKey, EntityView> = new Map();
+  private _entities: Map<PropertyKey, IEntity> = new Map();
+  private _viewDefinitions: Map<PropertyKey, IEntityViewModelDefinition> = new Map();
+
   private _syncTime: number;
   private _time: number;
 
@@ -49,6 +52,7 @@ export class Engine {
     this._bridge.onTimeSync.add(this.onTimeSync.bind(this));
     this._bridge.onEntityCreated.add(this.onEntityCreated.bind(this));
     this._bridge.onEntityUpdated.add(this.onEntityUpdated.bind(this));
+    this._bridge.onEntityMerged.add(this.onEntityMerged.bind(this));
     this._bridge.onEntityDeleted.add(this.onEntityDeleted.bind(this));
     this._bridge.onDisconnected.add(this.onDisconnected.bind(this));
   }
@@ -108,8 +112,30 @@ export class Engine {
       this.signals.onClicked.dispatch(entity);
     });
 
-    // Save view.
+    // Save.
+    this._entities.set(entity.id, entity);
     this._views.set(entity.id, view);
+  }
+
+  /**
+   * Received entity merge.
+   * @param entity
+   */
+  private onEntityMerged(id: PropertyKey, incoming: Partial<IEntity>): void {
+    console.log('[Engine:merge]', id, incoming);
+
+    const entity = this._entities.get(id);
+
+    if (entity) {
+      this._entities.set(entity.id, { ...entity, ...incoming });
+
+      const updatedEntity = this._entities.get(id);
+
+      if (updatedEntity) {
+        const view = this._views.get(updatedEntity.id);
+        view?.updateEntity(updatedEntity);
+      }
+    }
   }
 
   /**
@@ -117,6 +143,8 @@ export class Engine {
    * @param entity
    */
   private onEntityUpdated(entity: IEntity): void {
+    this._entities.set(entity.id, entity);
+
     const view = this._views.get(entity.id);
     view?.updateEntity(entity);
   }

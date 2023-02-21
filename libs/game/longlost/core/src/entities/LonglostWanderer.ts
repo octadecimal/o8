@@ -83,12 +83,21 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
       },
 
       AcquiringAction: action => {
+        const e: Partial<ILonglostEntity> = {
+          action: {
+            type: 'mine',
+            start: action.currentTime,
+            time: 1000,
+          },
+        };
+        action.runtime.mergeEntity(action.entity.id, e);
+
         // Acquire action.
-        action.entity.action = {
+        /* action.entity.action = {
           type: 'mine',
           start: action.currentTime,
           time: 1000,
-        };
+        }; */
 
         // Action acquired.
         action.send('ACTION_ACQUIRED');

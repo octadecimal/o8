@@ -10,6 +10,7 @@ export class RemoteBridge implements IBridge {
   public readonly onTimeSync = new Signal<(currentTime: number) => void>();
   public readonly onEntityCreated = new Signal<(entity: IEntity) => void>();
   public readonly onEntityUpdated = new Signal<(entity: IEntity) => void>();
+  public readonly onEntityMerged = new Signal<(id: PropertyKey, incoming: Partial<IEntity>) => void>();
   public readonly onEntityDeleted = new Signal<(id: PropertyKey) => void>();
   public readonly onDisconnected = new Signal<() => void>();
 
@@ -21,8 +22,8 @@ export class RemoteBridge implements IBridge {
    */
   public constructor(config: IRuntimeConfig) {
     console.log('Connecting...');
-    // this._socket = connect('http://localhost:3333');
-    this._socket = connect('https://longlost-server.herokuapp.com');
+    this._socket = connect('http://localhost:3333');
+    // this._socket = connect('https://longlost-server.herokuapp.com');
 
     this._socket.on('connect', () => {
       console.log('Connected.');
@@ -49,6 +50,10 @@ export class RemoteBridge implements IBridge {
 
     this._socket.on('update-entity', (entity: IEntity) => {
       this.onEntityUpdated.dispatch(entity);
+    });
+
+    this._socket.on('merge-entity', (id: PropertyKey, incoming: Partial<IEntity>) => {
+      this.onEntityMerged.dispatch(id, incoming);
     });
 
     this._socket.on('delete-entity', (id: PropertyKey) => {

@@ -1,4 +1,4 @@
-import { Runtime } from '@o8/core';
+import { IEntity, Runtime } from '@o8/core';
 import { configureCore, ILonglostEntity } from '@o8/game/longlost/core';
 import cors from 'cors';
 import express from 'express';
@@ -77,6 +77,12 @@ runtime.onEntityCreated = entity => {
 runtime.onEntityUpdated = entity => {
   for (const client of clients.values()) {
     client.emit('update-entity', entity);
+  }
+};
+
+runtime.onEntityMerged = (id, incoming) => {
+  for (const client of clients.values()) {
+    client.emit('merge-entity', id, incoming);
   }
 };
 

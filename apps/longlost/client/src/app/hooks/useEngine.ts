@@ -11,12 +11,10 @@ const state = hookstate<IGameState>({
 });
 
 export const useEngine = (engine: Engine) => {
-  const onEntitySelected = (id: PropertyKey) => {
-    state.selectedEntity.set(id);
-  };
-
   useEffect(() => {
-    const onEntitySelectedBinding = engine.signals.onClicked.add(onEntitySelected);
+    const onEntitySelectedBinding = engine.signals.onClicked.add(id => {
+      state.selectedEntity.set(id);
+    });
 
     () => {
       engine.signals.onClicked.detach(onEntitySelectedBinding);
