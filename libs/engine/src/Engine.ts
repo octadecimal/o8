@@ -67,8 +67,8 @@ export class Engine {
    * @param dt Delta time.
    */
   private update(dt: number) {
-    // this._time = this._syncTime + dt;
-    this._time = Date.now();
+    this._time = this._syncTime + dt;
+    // this._time = Date.now();
 
     for (const view of this._views.values()) {
       view.update(this._time);
