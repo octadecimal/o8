@@ -93,14 +93,16 @@ const VIEW_HEIGHT = 1080;
 
 // Create asteroids.
 for (let i = 0; i < 20; i++) {
+  const size = Math.ceil(Math.random() * 20) + 5;
   runtime.createEntity<ILonglostEntity>('asteroid', {
     position: {
       x: Math.random() * VIEW_WIDTH,
       y: Math.random() * VIEW_HEIGHT,
     },
     storage: {
-      iron: Math.ceil(Math.random() * 20) + 5,
+      iron: size,
     },
+    size: size,
   });
 }
 
@@ -127,13 +129,15 @@ for (let i = 0; i < 20; i++) {
 }
 
 setInterval(() => {
+  const size = Math.ceil(Math.random() * 20) + 5;
   runtime.createEntity<ILonglostEntity>('asteroid', {
     position: {
       x: Math.random() * VIEW_WIDTH,
       y: Math.random() * VIEW_HEIGHT,
     },
     storage: {
-      iron: Math.ceil(Math.random() * 20) + 5,
+      iron: size,
     },
+    size: size,
   });
 }, 10000);
