@@ -98,6 +98,9 @@ for (let i = 0; i < 20; i++) {
       x: Math.random() * VIEW_WIDTH,
       y: Math.random() * VIEW_HEIGHT,
     },
+    storage: {
+      iron: Math.ceil(Math.random() * 20) + 5,
+    },
   });
 }
 
@@ -129,6 +132,8 @@ setInterval(() => {
       x: Math.random() * VIEW_WIDTH,
       y: Math.random() * VIEW_HEIGHT,
     },
-    size: 10,
+    storage: {
+      iron: Math.ceil(Math.random() * 20) + 5,
+    },
   });
 }, 10000);
