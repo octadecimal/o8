@@ -129,6 +129,10 @@ for (let i = 0; i < 20; i++) {
 }
 
 setInterval(() => {
+  if (runtime.entities.size >= 80) {
+    return;
+  }
+
   const size = Math.ceil(Math.random() * 20) + 5;
   runtime.createEntity<ILonglostEntity>('asteroid', {
     position: {
