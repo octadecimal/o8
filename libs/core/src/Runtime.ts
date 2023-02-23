@@ -170,10 +170,10 @@ export class Runtime {
     }
   }
 
-  public mergeEntity(id: PropertyKey, incoming: Partial<IEntity>) {
+  public mergeEntity<TEntity extends IEntity = IEntity>(id: PropertyKey, incoming: Partial<TEntity>) {
     const current = this.getEntity(id);
+
     this.entities.set(id, { ...current, ...incoming });
-    console.log('[merge]', id, incoming);
 
     this.onEntityMerged?.(id, incoming);
   }
