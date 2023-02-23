@@ -63,9 +63,6 @@ const config = configureCore();
 // Create runtime.
 const runtime = new Runtime(config);
 
-// Start runtime.
-runtime.start();
-
 runtime.onEntityCreated = entity => {
   // io.send('entity', entity);
 
@@ -94,11 +91,11 @@ runtime.onEntityDeleted = id => {
 
 // -------------------------------------------------------------------------------
 
-const VIEW_WIDTH = 1920;
-const VIEW_HEIGHT = 1080;
+const VIEW_WIDTH = 1920 / 2;
+const VIEW_HEIGHT = 1080 / 2;
 
 // Create asteroids.
-for (let i = 0; i < 20; i++) {
+for (let i = 0; i < 1; i++) {
   const size = Math.ceil(Math.random() * 20) + 5;
   runtime.createEntity<ILonglostEntity>('asteroid', {
     position: {
@@ -113,7 +110,7 @@ for (let i = 0; i < 20; i++) {
 }
 
 // Create starbase.
-for (let i = 0; i < 3; i++) {
+for (let i = 0; i < 1; i++) {
   runtime.createEntity<ILonglostEntity>('starbase', {
     position: {
       // x: Math.random() * VIEW_WIDTH,
@@ -125,7 +122,7 @@ for (let i = 0; i < 3; i++) {
 }
 
 // Create initial test entities.
-for (let i = 0; i < 20; i++) {
+for (let i = 0; i < 1; i++) {
   runtime.createEntity('wanderer', {
     position: {
       x: Math.random() * VIEW_WIDTH,
@@ -134,8 +131,17 @@ for (let i = 0; i < 20; i++) {
   });
 }
 
+for (let i = 0; i < 1; i++) {
+  runtime.createEntity('fighter', {
+    position: {
+      x: Math.random() * VIEW_WIDTH,
+      y: Math.random() * VIEW_HEIGHT,
+    },
+  });
+}
+
 setInterval(() => {
-  if (runtime.entities.size >= 80) {
+  if (runtime.entities.size >= 5) {
     return;
   }
 
@@ -151,3 +157,8 @@ setInterval(() => {
     size: size,
   });
 }, 10000);
+
+// -- Start
+
+// Start runtime.
+runtime.start();

@@ -2,7 +2,7 @@ import { IEntity } from '@o8/core';
 import invariant from 'ts-invariant';
 import { IBridge } from './api/IBridge';
 import { IEngineConfig } from './api/IEngineConfig';
-import { IEntityViewModelDefinition } from './api/IEntityViewDefinition';
+import { IEntityViewDefinition } from './api/IEntityViewDefinition';
 import { EntityView } from './entities/EntityView';
 import { Renderer } from './renderer/Renderer';
 import { EngineSignals } from './signals/EngineSignals';
@@ -20,7 +20,7 @@ export class Engine {
 
   private _views: Map<PropertyKey, EntityView> = new Map();
   private _entities: Map<PropertyKey, IEntity> = new Map();
-  private _viewDefinitions: Map<PropertyKey, IEntityViewModelDefinition> = new Map();
+  private _viewDefinitions: Map<PropertyKey, IEntityViewDefinition> = new Map();
 
   private _syncTime: number;
   private _time: number;
@@ -61,7 +61,7 @@ export class Engine {
    * Registers an entity definition.
    * @param definition
    */
-  public registerEntity(definition: IEntityViewModelDefinition) {
+  public registerEntity(definition: IEntityViewDefinition) {
     console.log('[engine] Register entity:', definition);
     this._viewDefinitions.set(definition.type, definition);
   }
@@ -71,8 +71,8 @@ export class Engine {
    * @param dt Delta time.
    */
   private update(dt: number) {
-    this._time = this._syncTime + dt;
-    // this._time = Date.now();
+    // this._time = this._syncTime + dt;
+    this._time = Date.now();
 
     for (const view of this._views.values()) {
       view.update(this._time);
@@ -179,7 +179,7 @@ export class Engine {
    * Gets a reference to an entity definition, throwing if none is found.
    * @param type  Entity definition tye.
    */
-  private getEntityDefinition(type: PropertyKey): IEntityViewModelDefinition {
+  private getEntityDefinition(type: PropertyKey): IEntityViewDefinition {
     const definition = this._viewDefinitions.get(type);
     invariant(definition, `Entity definition not found: ${type.toString()}`);
     return definition;

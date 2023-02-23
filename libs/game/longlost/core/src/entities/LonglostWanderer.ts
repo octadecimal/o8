@@ -18,6 +18,7 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
         y: 0,
       },
       rotation: 0,
+      size: 1,
 
       capacity: 1,
       storage: {},
@@ -83,21 +84,12 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
       },
 
       AcquiringAction: action => {
-        // Set action.
-        action.runtime.mergeEntity<ILonglostEntity>(action.entity.id, {
-          action: {
-            type: 'mine',
-            start: action.currentTime,
-            time: 1000,
-          },
-        });
-
         // Acquire action.
-        /* action.entity.action = {
+        action.entity.action = {
           type: 'mine',
           start: action.currentTime,
           time: 1000,
-        }; */
+        };
 
         // Action acquired.
         action.send('ACTION_ACQUIRED');

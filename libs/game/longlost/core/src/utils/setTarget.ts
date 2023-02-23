@@ -1,8 +1,11 @@
+import invariant from 'ts-invariant';
 import { ILonglostEntity } from '../api/ILonglostEntity';
 import { getPositionNearTarget } from './getPositionNearTarget';
 import { getTravelTime } from './getTravelTime';
 
 export const setTarget = (entity: ILonglostEntity, target: ILonglostEntity, currentTime: number) => {
+  invariant(!isNaN(currentTime), 'Cannot set target. currentTime is NaN.');
+
   // Snapshot entity origin.
   entity.origin = {
     x: entity.position.x,

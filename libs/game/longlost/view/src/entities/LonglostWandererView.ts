@@ -1,5 +1,5 @@
 import { lerp } from '@o8/core';
-import { EntityView, IEntityViewModelDefinition as IEntityViewDefinition } from '@o8/engine';
+import { EntityView, IEntityViewDefinition } from '@o8/engine';
 import { ILonglostEntity } from '@o8/game/longlost/core';
 import { clamp } from 'lodash';
 import { Graphics, Text } from 'pixi.js';
