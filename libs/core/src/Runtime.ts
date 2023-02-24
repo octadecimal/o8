@@ -111,9 +111,12 @@ export class Runtime {
   }
 
   public destroyEntity(id: PropertyKey) {
-    invariant(this.entities.has(id), `Cannot destroy entity. Entity not found: ${String(id)}`);
-    this.entities.delete(id);
-    this.onEntityDeleted?.(id);
+    if (this.entities.has(id)) {
+      this.entities.delete(id);
+      this.onEntityDeleted?.(id);
+    } else {
+      console.warn(this.entities.has(id), `Cannot destroy entity. Entity not found: ${String(id)}`);
+    }
   }
 
   public getNearestEntity<TEntity extends IEntity = IEntity>(origin: TEntity, type: string): TEntity | undefined {
@@ -151,12 +154,14 @@ export class Runtime {
     const entityDefinition = this.getEntityDefinition(entity.type);
     const machineDefinition = this.getStateMachineDefinition(entityDefinition.machine.type);
 
+    let originalState = cloneDeep(entity.state);
+
     // Find global events...
     if (machineDefinition.on) {
       if (machineDefinition.on[event]) {
         entity.state = machineDefinition.on[event];
         this.updateEntity(entity);
-        return;
+        // return;
       }
     }
 
@@ -165,8 +170,12 @@ export class Runtime {
       if (machineDefinition.states[stateName].on?.[event]) {
         entity.state = machineDefinition.states[stateName].on?.[event];
         this.updateEntity(entity);
-        return;
+        // return;
       }
+    }
+
+    if (originalState !== entity.state) {
+      this.update();
     }
   }
 

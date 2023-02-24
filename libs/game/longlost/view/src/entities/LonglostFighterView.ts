@@ -25,25 +25,25 @@ export class LonglostFighterView extends EntityView<ILonglostEntity> {
     this._origin = new Graphics();
     this._origin.beginFill(0x00ff00);
     this._origin.drawCircle(0, 0, 1);
-    this.addChild(this._origin);
+    // this.addChild(this._origin);
 
     // Target.
     this._target = new Graphics();
     this._target.beginFill(0x00ff00);
     this._target.drawCircle(0, 0, 1);
-    this.addChild(this._target);
+    // this.addChild(this._target);
 
     // Shadow.
     this._shadow = new Graphics();
     this._shadow.beginFill(0x333333);
-    this._shadow.drawRect(-2, -2, 4, 4);
+    this._shadow.drawRect(-2, -2, 4, 1);
     this._shadow.endFill();
-    this.addChild(this._shadow);
+    // this.addChild(this._shadow);
 
     // Shape.
     this._shape = new Graphics();
     this._shape.beginFill(0xff0000);
-    this._shape.drawRect(-3, -3, 6, 6);
+    this._shape.drawRect(-2, -2, 4, 4);
     this._shape.endFill();
     this.addChild(this._shape);
 
@@ -71,8 +71,8 @@ export class LonglostFighterView extends EntityView<ILonglostEntity> {
     }
 
     // Step towards shadow.
-    this._shape.x = lerp(this._shape.x, this._shadow.x, 0.02);
-    this._shape.y = lerp(this._shape.y, this._shadow.y, 0.02);
+    this._shape.x = lerp(this._shape.x, this._shadow.x, 0.01);
+    this._shape.y = lerp(this._shape.y, this._shadow.y, 0.01);
 
     // Debug
     this._origin.x = this.entity.origin.x;

@@ -58,6 +58,10 @@ export const LonglostFighter = (): IEntityDefinition<ILonglostEntity, ILonglostE
       },
 
       AcquiringAction: action => {
+        if (action.entity.target.entity) {
+          action.runtime.destroyEntity(action.entity.target.entity);
+        }
+
         action.send('TARGET_INVALIDATED');
       },
 

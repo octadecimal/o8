@@ -95,8 +95,8 @@ const VIEW_WIDTH = 1920 / 2;
 const VIEW_HEIGHT = 1080 / 2;
 
 // Create asteroids.
-for (let i = 0; i < 1; i++) {
-  const size = Math.ceil(Math.random() * 20) + 5;
+for (let i = 0; i < 75; i++) {
+  const size = Math.ceil(Math.random() * 5) + 3;
   runtime.createEntity<ILonglostEntity>('asteroid', {
     position: {
       x: Math.random() * VIEW_WIDTH,
@@ -122,7 +122,7 @@ for (let i = 0; i < 1; i++) {
 }
 
 // Create initial test entities.
-for (let i = 0; i < 1; i++) {
+for (let i = 0; i < 50; i++) {
   runtime.createEntity('wanderer', {
     position: {
       x: Math.random() * VIEW_WIDTH,
@@ -141,11 +141,11 @@ for (let i = 0; i < 1; i++) {
 }
 
 setInterval(() => {
-  if (runtime.entities.size >= 5) {
+  if (runtime.entities.size >= 150) {
     return;
   }
 
-  const size = Math.ceil(Math.random() * 20) + 5;
+  const size = Math.ceil(Math.random() * 10) + 10;
   runtime.createEntity<ILonglostEntity>('asteroid', {
     position: {
       x: Math.random() * VIEW_WIDTH,
@@ -156,6 +156,15 @@ setInterval(() => {
     },
     size: size,
   });
+
+  for (let i = 0; i < 7; i++) {
+    runtime.createEntity('wanderer', {
+      position: {
+        x: Math.random() * VIEW_WIDTH,
+        y: Math.random() * VIEW_HEIGHT,
+      },
+    });
+  }
 }, 10000);
 
 // -- Start

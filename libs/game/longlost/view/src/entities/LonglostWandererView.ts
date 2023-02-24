@@ -29,20 +29,20 @@ export class LonglostWandererView extends EntityView<ILonglostEntity> {
 
     // Origin.
     this._origin = new Graphics();
-    this._origin.beginFill(0x00ff00);
+    this._origin.beginFill(0x0000ff);
     this._origin.drawCircle(0, 0, 1);
     // this.addChild(this._origin);
 
     // Target.
     this._target = new Graphics();
-    this._target.beginFill(0xff0000);
-    this._target.drawCircle(0, 0, 2);
+    this._target.beginFill(0x0000ff);
+    this._target.drawCircle(0, 0, 1);
     // this.addChild(this._target);
 
     // Shadow.
     this._shadow = new Graphics();
     this._shadow.beginFill(0x333333);
-    this._shadow.drawCircle(0, 0, 2);
+    this._shadow.drawCircle(0, 0, 1);
     // this.addChild(this._shadow);
 
     // Shape.

@@ -1,4 +1,4 @@
-import { Container, DisplayObject, Renderer as PixiRenderer } from 'pixi.js';
+import { Container, DisplayObject, Graphics, Renderer as PixiRenderer } from 'pixi.js';
 import invariant from 'ts-invariant';
 
 export class Renderer {
@@ -10,6 +10,8 @@ export class Renderer {
     invariant(htmlCanvas, 'Could not find game canvas.');
 
     this._pixi = new PixiRenderer({ view: htmlCanvas, antialias: true });
+
+    htmlCanvas.addEventListener('pointerdown', () => console.log('canvas'));
 
     this._stage = new Container();
 
