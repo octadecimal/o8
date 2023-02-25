@@ -32,6 +32,10 @@ export function App(props: IAppProps) {
           <option>system1</option>
           <option>system2</option>
           <option>system3</option>
+          <option>test1</option>
+          <option>test2</option>
+          <option>test3</option>
+          <option>test4</option>
         </select>
       </div>
     </div>
