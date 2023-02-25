@@ -28,6 +28,7 @@ export function App(props: IAppProps) {
           value={state.room.value}
           onChange={e => actions.changeRoom(e.currentTarget.value)}
         >
+          <option></option>
           <option>system1</option>
           <option>system2</option>
         </select>

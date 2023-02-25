@@ -11,27 +11,6 @@ const server = new SocketServer(runtime, {
   methods: ['GET', 'POST'],
 });
 
-runtime.onEntityCreated.add((room, entity) => {
-  server.sendToRoom(room, 'create-entity', entity);
-  /* for (const client of server.clients.values()) {
-    client.emit('create-entity', entity);
-  } */
-});
-
-runtime.onEntityUpdated.add((room, entity) => {
-  server.sendToRoom(room, 'update-entity', entity);
-  /* for (const client of server.clients.values()) {
-    client.emit('update-entity', entity);
-  } */
-});
-
-runtime.onEntityDeleted.add((room, entity) => {
-  server.sendToRoom(room, 'delete-entity', entity);
-  /* for (const client of server.clients.values()) {
-    client.emit('delete-entity', entity);
-  } */
-});
-
 // -------------------------------------------------------------------------------
 
 const VIEW_WIDTH = 1920 / 2;

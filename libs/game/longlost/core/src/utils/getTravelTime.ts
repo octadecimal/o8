@@ -10,5 +10,5 @@ export const getTravelTime = (source: ILonglostEntity, destination: IVector): nu
 
   invariant(!isNaN(distance), `Cannot get travel time. Distance resulted in NaN.\n${JSON.stringify({ origin: source.origin, destination }, null, 2)}`);
 
-  return distance * 50;
+  return distance * 200;
 };

@@ -31,14 +31,19 @@ export class SocketServer {
 
     // Socket events.
     this._io.on('connection', this.onSocketConnected.bind(this));
+
+    // Runtime events.
+    runtime.onEntityCreated.add((room, entity) => this.sendToRoom(room, 'create-entity', entity));
+    runtime.onEntityUpdated.add((room, entity) => this.sendToRoom(room, 'update-entity', entity));
+    runtime.onEntityDeleted.add((room, entity) => this.sendToRoom(room, 'delete-entity', entity));
   }
 
   public get clients() {
     return this._clients;
   }
 
-  public sendToRoom(room: string, ...data: any): void {
-    this._io.to(room).emit(data);
+  public sendToRoom(room: string, event: string, data: any): void {
+    this._io.to(room).emit(event, data);
   }
 
   private onSocketConnected(socket: Socket) {
@@ -47,12 +52,6 @@ export class SocketServer {
 
     // Join lobby.
     this._clientRooms.set(socket.id, 'lobby');
-
-    // Create initial entities.
-    // TODO: This should be moved.
-    for (const entity of this._runtime.getRoom('system1').entities.values()) {
-      socket.emit('create-entity', entity);
-    }
 
     // Disconnected.
     socket.on('disconnect', () => {

@@ -13,7 +13,7 @@ const state = hookstate<IGameState>({
   connected: false,
   selectedEntity: undefined,
   user: '',
-  room: 'system1',
+  room: '',
 });
 
 export const useEngine = (engine: Engine) => {
@@ -43,7 +43,10 @@ export const useEngine = (engine: Engine) => {
 
   const actions = {
     changeRoom: (room: string) => {
-      engine.changeRoom(room);
+      if (room) {
+        engine.changeRoom(room);
+      }
+
       state.room.set(room);
     },
   };
