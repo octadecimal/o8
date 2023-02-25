@@ -1,90 +1,33 @@
-import { IEntity, Runtime } from '@o8/core';
+import { Runtime } from '@o8/core';
 import { configureCore, ILonglostEntity } from '@o8/game/longlost/core';
-import cors from 'cors';
-import express from 'express';
-import * as path from 'path';
-import { Server, Socket } from 'socket.io';
-
-// --- Express
-
-const app = express();
-
-app.use(cors());
-app.use('/assets', express.static(path.join(__dirname, 'assets')));
-
-app.get('/', (req, res) => {
-  res.send({ message: 'Welcome to longlost-server!' });
-});
-
-const port = process.env.PORT || 3333;
-const server = app.listen(port, () => {
-  console.log(`Listening at http://localhost:${port}/api`);
-});
-server.on('error', console.error);
-
-// --- SocketIO
-
-const clients = new Map<string, Socket>();
-
-const io = new Server(server, {
-  cors: {
-    origin: ['https://longlost.herokuapp.com', 'https://longlost.net', 'https://www.longlost.net', 'http://localhost:4200'],
-    // origin: 'https://longlost.net',
-    methods: ['GET', 'POST'],
-  },
-});
-
-io.on('connection', socket => {
-  clients.set(socket.id, socket);
-
-  console.log('Connected:', socket.id);
-
-  socket.emit('handshake', runtime.time);
-
-  socket.on('ping', () => {
-    socket.emit('pong', runtime.time);
-  });
-
-  socket.on('disconnect', () => {
-    console.log('Disconnected:', socket.id);
-    clients.delete(socket.id);
-  });
-
-  for (const entity of runtime.entities.values()) {
-    socket.emit('create-entity', entity);
-  }
-});
-
-// --- Runtime
-
-// Register game.
-const config = configureCore();
+import { SocketServer } from '@o8/server';
 
 // Create runtime.
-const runtime = new Runtime(config);
+const runtime = new Runtime(configureCore());
+
+// Create server.
+const server = new SocketServer(runtime);
 
 runtime.onEntityCreated = entity => {
-  // io.send('entity', entity);
-
-  for (const client of clients.values()) {
+  for (const client of server.clients.values()) {
     client.emit('create-entity', entity);
   }
 };
 
 runtime.onEntityUpdated = entity => {
-  for (const client of clients.values()) {
+  for (const client of server.clients.values()) {
     client.emit('update-entity', entity);
   }
 };
 
 runtime.onEntityMerged = (id, incoming) => {
-  for (const client of clients.values()) {
+  for (const client of server.clients.values()) {
     client.emit('merge-entity', id, incoming);
   }
 };
 
 runtime.onEntityDeleted = id => {
-  for (const client of clients.values()) {
+  for (const client of server.clients.values()) {
     client.emit('delete-entity', id);
   }
 };
