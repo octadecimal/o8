@@ -14,8 +14,8 @@ const server = new SocketServer(runtime, {
 
 // -------------------------------------------------------------------------------
 
-const VIEW_WIDTH = 1920 / 2;
-const VIEW_HEIGHT = 1080 / 2;
+const VIEW_WIDTH = 1920 / 1;
+const VIEW_HEIGHT = 1080 / 1;
 
 export const createSystem = (id: string) => {
   // Create room for system.
@@ -23,11 +23,15 @@ export const createSystem = (id: string) => {
 
   // Create system entity.
   const system = room.createEntity<ILonglostEntity>('system', {
-    seed: nanoid(16),
+    // seed: nanoid(16),
+    seed: id,
   });
 };
 
-createSystem('test');
+createSystem('test1');
+createSystem('test2');
+createSystem('test3');
+createSystem('test4');
 
 export const setupRoom = (room: string) => {
   runtime.createRoom(room);

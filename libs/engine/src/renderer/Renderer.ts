@@ -23,19 +23,19 @@ export class Renderer {
     this.render();
 
     // Testing...
-    htmlCanvas.addEventListener('pointerdown', e => {
+    /* htmlCanvas.addEventListener('pointerdown', e => {
       console.log(e.button);
       return console.log('canvas');
     });
     htmlCanvas.addEventListener('contextmenu', e => {
       e.preventDefault();
       return console.log('context');
-    });
+    }); */
   }
 
   private render() {
     this._stage.update();
-    
+
     this._stage.x = lerp(this._stage.x, this._stage.camera.x, 0.05);
     this._stage.y = lerp(this._stage.y, this._stage.camera.y, 0.05);
     this._stage.scale.x = lerp(this._stage.scale.x, this._stage.zoom, 0.05);
