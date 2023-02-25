@@ -9,10 +9,10 @@ export interface IBridge {
 
   readonly onEntityCreated: Signal<(entity: IEntity) => void>;
   readonly onEntityUpdated: Signal<(entity: IEntity) => void>;
-  readonly onEntityMerged: Signal<(id: PropertyKey, incoming: Partial<IEntity>) => void>;
-  readonly onEntityDeleted: Signal<(id: PropertyKey) => void>;
+  readonly onEntityDeleted: Signal<(id: string) => void>;
 
   readonly connected: boolean;
 
   login(user: string): void;
+  changeRoom(room: string): void;
 }

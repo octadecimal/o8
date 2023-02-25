@@ -1,17 +1,19 @@
-import { hookstate } from '@hookstate/core';
+import { hookstate, useHookstate } from '@hookstate/core';
 import { Engine } from '@o8/engine';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 
 interface IGameState {
   connected: boolean;
   selectedEntity: PropertyKey | undefined;
   user: string;
+  room: string;
 }
 
 const state = hookstate<IGameState>({
   connected: false,
   selectedEntity: undefined,
   user: '',
+  room: 'system1',
 });
 
 export const useEngine = (engine: Engine) => {
@@ -39,5 +41,12 @@ export const useEngine = (engine: Engine) => {
     };
   }, []);
 
-  return { state };
+  const actions = {
+    changeRoom: (room: string) => {
+      engine.changeRoom(room);
+      state.room.set(room);
+    },
+  };
+
+  return { state: useHookstate(state), actions };
 };

@@ -18,7 +18,7 @@ export class Engine {
   private _renderer: Renderer;
   private _bridge: IBridge | undefined;
 
-  private _views: Map<PropertyKey, EntityView> = new Map();
+  private _views: Map<string, EntityView> = new Map();
   private _entities: Map<PropertyKey, IEntity> = new Map();
   private _viewDefinitions: Map<PropertyKey, IEntityViewDefinition> = new Map();
 
@@ -44,27 +44,36 @@ export class Engine {
   }
 
   /**
-   * Connects the engine to a bridge.
-   * @param bridge
-   */
-  public connect(bridge: IBridge) {
-    this._bridge = bridge;
-    this._bridge.onConnected.add(this.onConnected.bind(this));
-    this._bridge.onDisconnected.add(this.onDisconnected.bind(this));
-    this._bridge.onTimeSync.add(this.onTimeSync.bind(this));
-    this._bridge.onEntityCreated.add(this.onEntityCreated.bind(this));
-    this._bridge.onEntityUpdated.add(this.onEntityUpdated.bind(this));
-    this._bridge.onEntityMerged.add(this.onEntityMerged.bind(this));
-    this._bridge.onEntityDeleted.add(this.onEntityDeleted.bind(this));
-  }
-
-  /**
    * Registers an entity definition.
    * @param definition
    */
   public registerEntity(definition: IEntityViewDefinition) {
     console.log('[engine] Register entity:', definition);
     this._viewDefinitions.set(definition.type, definition);
+  }
+
+  /**
+   * Connects the engine to a bridge.
+   * @param bridge
+   */
+  public connect(bridge: IBridge) {
+    this._bridge = bridge;
+
+    this._bridge.onConnected.add(this.onConnected.bind(this));
+    this._bridge.onDisconnected.add(this.onDisconnected.bind(this));
+    this._bridge.onTimeSync.add(this.onTimeSync.bind(this));
+    this._bridge.onEntityCreated.add(this.onEntityCreated.bind(this));
+    this._bridge.onEntityUpdated.add(this.onEntityUpdated.bind(this));
+    this._bridge.onEntityDeleted.add(this.onEntityDeleted.bind(this));
+  }
+
+  /**
+   * Changes the room the current player is in.
+   * @param room
+   */
+  public changeRoom(room: string) {
+    this.deleteAllEntities();
+    this.getBridge().changeRoom(room);
   }
 
   /**
@@ -82,6 +91,23 @@ export class Engine {
     requestAnimationFrame(this.update.bind(this));
   }
 
+  private deleteEntity(id: string): void {
+    const view = this._views.get(id);
+
+    if (view) {
+      view.removeFromParent();
+      view.destroy();
+      this._views.delete(id);
+    }
+  }
+
+  private deleteAllEntities(): void {
+    for (const id of this._views.keys()) {
+      this.deleteEntity(id);
+    }
+    this._views = new Map();
+  }
+
   /**
    * Bridge connected.
    */
@@ -97,11 +123,7 @@ export class Engine {
   private onDisconnected(): void {
     console.log('[Engine] Disconnected.');
 
-    for (const view of this._views.values()) {
-      view.removeFromParent();
-      view.destroy();
-    }
-    this._views = new Map();
+    this.deleteAllEntities();
 
     this.signals.onDisconnected.dispatch();
   }
@@ -143,27 +165,6 @@ export class Engine {
   }
 
   /**
-   * Received entity merge.
-   * @param entity
-   */
-  private onEntityMerged(id: PropertyKey, incoming: Partial<IEntity>): void {
-    console.log('[Engine:merge]', id, incoming);
-
-    const entity = this._entities.get(id);
-
-    if (entity) {
-      this._entities.set(entity.id, { ...entity, ...incoming });
-
-      const updatedEntity = this._entities.get(id);
-
-      if (updatedEntity) {
-        const view = this._views.get(updatedEntity.id);
-        view?.updateEntity(updatedEntity);
-      }
-    }
-  }
-
-  /**
    * Received entity updated.
    * @param entity
    */
@@ -178,14 +179,16 @@ export class Engine {
    * Received entity deleted.
    * @param id
    */
-  private onEntityDeleted(id: PropertyKey): void {
-    const view = this._views.get(id);
+  private onEntityDeleted(id: string): void {
+    this.deleteEntity(id);
+  }
 
-    if (view) {
-      view.removeFromParent();
-      view.destroy();
-      this._views.delete(id);
-    }
+  /**
+   * Gets a reference to the bridge, throwing if it is not yet set.
+   */
+  private getBridge(): IBridge {
+    invariant(this._bridge, 'Cannot get bridge. Bridge not yet set.');
+    return this._bridge;
   }
 
   /**

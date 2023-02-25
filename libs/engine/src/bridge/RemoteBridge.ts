@@ -19,7 +19,7 @@ export class RemoteBridge implements IBridge {
 
   private _connected: boolean = false;
 
-  private readonly _socket: Socket;
+  private readonly _socket: Socket<any, any>;
 
   /**
    * Constructor.
@@ -68,12 +68,16 @@ export class RemoteBridge implements IBridge {
     });
   }
 
-  public get connected() {
+  public get connected(): boolean {
     return this._connected;
   }
 
-  public login(user: string) {
+  public login(user: string): void {
     if (this._connected) {
     }
+  }
+
+  public changeRoom(room: string): void {
+    this._socket.emit('change-room', room);
   }
 }
