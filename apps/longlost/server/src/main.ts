@@ -16,11 +16,9 @@ const server = new SocketServer(runtime, {
 const VIEW_WIDTH = 1920 / 2;
 const VIEW_HEIGHT = 1080 / 2;
 
-// Create room.
-runtime.createRoom('system1');
-runtime.createRoom('system2');
-
 export const setupRoom = (room: string) => {
+  runtime.createRoom(room);
+
   // Create asteroids.
   for (let i = 0; i < 75; i++) {
     const size = Math.ceil(Math.random() * 5) + 3;
@@ -72,17 +70,19 @@ export const setupRoom = (room: string) => {
       return;
     }
 
-    const size = Math.ceil(Math.random() * 10) + 10;
-    runtime.createEntity<ILonglostEntity>(room, 'asteroid', {
-      position: {
-        x: Math.random() * VIEW_WIDTH,
-        y: Math.random() * VIEW_HEIGHT,
-      },
-      storage: {
-        iron: size,
-      },
-      size: size,
-    });
+    if (Math.random() <= 0.1) {
+      const size = Math.ceil(Math.random() * 10) + 10;
+      runtime.createEntity<ILonglostEntity>(room, 'asteroid', {
+        position: {
+          x: Math.random() * VIEW_WIDTH,
+          y: Math.random() * VIEW_HEIGHT,
+        },
+        storage: {
+          iron: size,
+        },
+        size: size,
+      });
+    }
 
     for (let i = 0; i < 7; i++) {
       runtime.createEntity(room, 'wanderer', {
@@ -98,6 +98,7 @@ export const setupRoom = (room: string) => {
 // -- Start
 setupRoom('system1');
 setupRoom('system2');
+setupRoom('system3');
 
 // Start runtime.
 runtime.start();

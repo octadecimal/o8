@@ -16,13 +16,13 @@ export function App(props: IAppProps) {
   return (
     <div className="App">
       <div style={{ display: 'flex' }}>
-        <input
+        {/* <input
           className="interactive"
           placeholder="user"
           onChange={e => state.user.set(e.currentTarget.value)}
           value={state.user.value}
-        />
-        <button className="interactive">login</button>
+        /> */}
+        {/* <button className="interactive">login</button> */}
         <select
           className="interactive"
           value={state.room.value}
@@ -31,6 +31,7 @@ export function App(props: IAppProps) {
           <option></option>
           <option>system1</option>
           <option>system2</option>
+          <option>system3</option>
         </select>
       </div>
     </div>

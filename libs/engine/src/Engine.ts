@@ -142,7 +142,7 @@ export class Engine {
    * @param entity
    */
   private onEntityCreated(entity: IEntity): void {
-    console.log('[engine] Creating entity view:', entity.type);
+    // console.log('[engine] Creating entity view:', entity.type);
 
     // Get entity view definition.
     const definition = this.getEntityDefinition(entity.type);

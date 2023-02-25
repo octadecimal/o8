@@ -1,11 +1,11 @@
-import { IEntityViewModelDefinition } from '@o8/engine';
+import { IEntityViewDefinition } from '@o8/engine';
 import { ILonglostEntity } from '@o8/game/longlost/core';
 import { Graphics } from 'pixi.js';
 import { LonglostEntityView } from './LonglostEntityView';
 
 type Entity = ILonglostEntity;
 
-export const LonglostAsteroidViewDefinition = (): IEntityViewModelDefinition<Entity> => {
+export const LonglostAsteroidViewDefinition = (): IEntityViewDefinition<Entity> => {
   return {
     type: 'asteroid',
     view: LonglostAsteroidView,
@@ -42,7 +42,7 @@ export class LonglostAsteroidView extends LonglostEntityView<Entity> {
 
   private draw() {
     this._shape.clear();
-    this._shape.beginFill(0x484848);
+    this._shape.beginFill(0x202020);
     this._shape.drawCircle(0, 0, this.entity.size);
     this._shape.endFill();
   }
