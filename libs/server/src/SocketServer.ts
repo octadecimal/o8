@@ -10,7 +10,7 @@ export class SocketServer {
   private _clients = new Map<string, Socket>();
   private _rooms: string[] = [];
 
-  public constructor(runtime: Runtime, options: cors.CorsOptions) {
+  public constructor(runtime: Runtime, corsOptions: cors.CorsOptions) {
     this._runtime = runtime;
 
     // Configure express.
@@ -26,7 +26,7 @@ export class SocketServer {
 
     // Start socket io.
     this._io = new Server(server, {
-      cors: options,
+      cors: corsOptions,
     });
 
     // Socket events.
