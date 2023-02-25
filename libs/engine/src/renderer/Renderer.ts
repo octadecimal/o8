@@ -37,6 +37,8 @@ export class Renderer {
     this._stage.update();
     this._stage.x = lerp(this._stage.x, this._stage.camera.x, 0.05);
     this._stage.y = lerp(this._stage.y, this._stage.camera.y, 0.05);
+    this._stage.scale.x = lerp(this._stage.scale.x, this._stage.zoom, 0.05);
+    this._stage.scale.y = lerp(this._stage.scale.y, this._stage.zoom, 0.05);
 
     this._pixi.render(this._stage);
 

@@ -70,7 +70,7 @@ export const setupRoom = (room: string) => {
       return;
     }
 
-    if (Math.random() <= 0.1) {
+    if (Math.random() <= 0.5) {
       const size = Math.ceil(Math.random() * 10) + 10;
       runtime.createEntity<ILonglostEntity>(room, 'asteroid', {
         position: {

@@ -2,6 +2,7 @@ import { IVector } from '@o8/core';
 import { Container } from 'pixi.js';
 
 export class Stage extends Container {
+  public zoom = 1;
   public readonly camera: IVector = { x: 0, y: 0 };
 
   private _downKeys: Map<string, boolean> = new Map();
@@ -27,6 +28,18 @@ export class Stage extends Container {
 
     if (this._downKeys.get('d')) {
       this.camera.x -= 2;
+    }
+
+    if (this._downKeys.get('q')) {
+      this.zoom -= 0.01;
+    }
+
+    if (this._downKeys.get('e')) {
+      this.zoom += 0.01;
+    }
+
+    if (this._downKeys.get('x')) {
+      this.zoom = 1;
     }
   }
 
