@@ -49,12 +49,13 @@ export class Engine {
    */
   public connect(bridge: IBridge) {
     this._bridge = bridge;
+    this._bridge.onConnected.add(this.onConnected.bind(this));
+    this._bridge.onDisconnected.add(this.onDisconnected.bind(this));
     this._bridge.onTimeSync.add(this.onTimeSync.bind(this));
     this._bridge.onEntityCreated.add(this.onEntityCreated.bind(this));
     this._bridge.onEntityUpdated.add(this.onEntityUpdated.bind(this));
     this._bridge.onEntityMerged.add(this.onEntityMerged.bind(this));
     this._bridge.onEntityDeleted.add(this.onEntityDeleted.bind(this));
-    this._bridge.onDisconnected.add(this.onDisconnected.bind(this));
   }
 
   /**
@@ -79,6 +80,30 @@ export class Engine {
     }
 
     requestAnimationFrame(this.update.bind(this));
+  }
+
+  /**
+   * Bridge connected.
+   */
+  private onConnected(): void {
+    console.log('[Engine] Connected.');
+
+    this.signals.onConnected.dispatch();
+  }
+
+  /**
+   * Bridge disconnected.
+   */
+  private onDisconnected(): void {
+    console.log('[Engine] Disconnected.');
+
+    for (const view of this._views.values()) {
+      view.removeFromParent();
+      view.destroy();
+    }
+    this._views = new Map();
+
+    this.signals.onDisconnected.dispatch();
   }
 
   /**
@@ -161,18 +186,6 @@ export class Engine {
       view.destroy();
       this._views.delete(id);
     }
-  }
-
-  /**
-   * Bridge disconnected.
-   */
-  private onDisconnected(): void {
-    console.log('[Engine] Disconnected.');
-    for (const view of this._views.values()) {
-      view.removeFromParent();
-      view.destroy();
-    }
-    this._views = new Map();
   }
 
   /**

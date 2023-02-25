@@ -11,12 +11,16 @@ export function App(props: IAppProps) {
   const engine = useEngine(props.engine);
   const state = useHookstate(engine.state);
 
+  if (!state.connected.value) {
+    return <div>connecting...</div>;
+  }
+
   return (
-    <div>
-      <button className="interactive" onClick={() => console.log('debug gui')}>
-        test
-      </button>
-      <div>Selection: {state.selectedEntity.value?.toString()}</div>
+    <div className="App">
+      <div style={{ display: 'flex' }}>
+        <input className="interactive" placeholder="user" onChange={e => state.user.set(e.currentTarget.value)} value={state.user.value} />
+        <button className="interactive">login</button>
+      </div>
     </div>
   );
 }

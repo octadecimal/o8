@@ -7,12 +7,17 @@ import { Signal } from 'type-signals';
  * An engine bridge that binds to a remove server.
  */
 export class RemoteBridge implements IBridge {
+  public readonly onConnected = new Signal<() => void>();
+  public readonly onDisconnected = new Signal<() => void>();
+
   public readonly onTimeSync = new Signal<(currentTime: number) => void>();
+
   public readonly onEntityCreated = new Signal<(entity: IEntity) => void>();
   public readonly onEntityUpdated = new Signal<(entity: IEntity) => void>();
   public readonly onEntityMerged = new Signal<(id: PropertyKey, incoming: Partial<IEntity>) => void>();
   public readonly onEntityDeleted = new Signal<(id: PropertyKey) => void>();
-  public readonly onDisconnected = new Signal<() => void>();
+
+  private _connected: boolean = false;
 
   // public readonly runtime: Runtime;
   private readonly _socket: Socket;
@@ -20,7 +25,7 @@ export class RemoteBridge implements IBridge {
   /**
    * Constructor.
    */
-  public constructor(config: IRuntimeConfig) {
+  public constructor() {
     console.log('Connecting...');
     this._socket = connect('http://localhost:3333');
     // this._socket = connect('https://longlost-server.herokuapp.com');
@@ -28,6 +33,10 @@ export class RemoteBridge implements IBridge {
     this._socket.on('connect', () => {
       console.log('Connected.');
       this._socket.send('hello');
+
+      this._connected = true;
+
+      this.onConnected.dispatch();
     });
 
     this._socket.on('disconnect', () => {
@@ -59,8 +68,14 @@ export class RemoteBridge implements IBridge {
     this._socket.on('delete-entity', (id: PropertyKey) => {
       this.onEntityDeleted.dispatch(id);
     });
+  }
 
-    // this.runtime = new Runtime(config);
-    // this.runtime.start();
+  public get connected() {
+    return this._connected;
+  }
+
+  public login(user: string) {
+    if (this._connected) {
+    }
   }
 }

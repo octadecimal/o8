@@ -14,7 +14,7 @@ const sprite = new Sprite();
 sprite.interactive;
 
 // const bridge = new StandaloneBridge(coreConfig);
-const bridge = new RemoteBridge(coreConfig);
+const bridge = new RemoteBridge();
 
 const engine = new Engine(viewConfig);
 

@@ -1,3 +1,4 @@
-.interactive {
-  pointer-events: auto;
+.App {
+  position: fixed;
+  bottom: 0;
 }
