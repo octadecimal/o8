@@ -1,29 +1,24 @@
 import { Engine, RemoteBridge } from '@o8/engine';
-import { configureCore } from '@o8/game/longlost/core';
 import { configureView } from '@o8/game/longlost/view';
-import { Sprite } from 'pixi.js';
 import { StrictMode } from 'react';
 import * as ReactDOM from 'react-dom/client';
 
 import App from './app/App';
 
-const coreConfig = configureCore();
-const viewConfig = configureView();
+const endpoint = 'http://localhost:3333';
+// const endpoint = 'https://longlost-server.herokuapp.com';
 
-const sprite = new Sprite();
-sprite.interactive;
+// Create bridge.
+// const bridge = new StandaloneBridge(configureCore());
+const bridge = new RemoteBridge(endpoint);
 
-// const bridge = new StandaloneBridge(coreConfig);
-const bridge = new RemoteBridge();
+// Create engine.
+const engine = new Engine(configureView());
 
-const engine = new Engine(viewConfig);
-
+// Bridge.
 engine.connect(bridge);
 
-for (let i = 0; i < 1000; i++) {
-  // bridge.runtime.createEntity('wanderer');
-}
-
+// Render.
 const root = ReactDOM.createRoot(document.getElementById('game-gui') as HTMLElement);
 root.render(
   <StrictMode>

@@ -35,12 +35,12 @@ const VIEW_WIDTH = 1920 / 2;
 const VIEW_HEIGHT = 1080 / 2;
 
 // Create room.
-runtime.createRoom('default');
+runtime.createRoom('system1');
 
 // Create asteroids.
 for (let i = 0; i < 75; i++) {
   const size = Math.ceil(Math.random() * 5) + 3;
-  runtime.createEntity<ILonglostEntity>('default', 'asteroid', {
+  runtime.createEntity<ILonglostEntity>('system1', 'asteroid', {
     position: {
       x: Math.random() * VIEW_WIDTH,
       y: Math.random() * VIEW_HEIGHT,
@@ -54,7 +54,7 @@ for (let i = 0; i < 75; i++) {
 
 // Create starbase.
 for (let i = 0; i < 1; i++) {
-  runtime.createEntity<ILonglostEntity>('default', 'starbase', {
+  runtime.createEntity<ILonglostEntity>('system1', 'starbase', {
     position: {
       // x: Math.random() * VIEW_WIDTH,
       // y: Math.random() * VIEW_HEIGHT,
@@ -66,7 +66,7 @@ for (let i = 0; i < 1; i++) {
 
 // Create initial test entities.
 for (let i = 0; i < 50; i++) {
-  runtime.createEntity('default', 'wanderer', {
+  runtime.createEntity('system1', 'wanderer', {
     position: {
       x: Math.random() * VIEW_WIDTH,
       y: Math.random() * VIEW_HEIGHT,
@@ -75,7 +75,7 @@ for (let i = 0; i < 50; i++) {
 }
 
 for (let i = 0; i < 1; i++) {
-  runtime.createEntity('default', 'fighter', {
+  runtime.createEntity('system1', 'fighter', {
     position: {
       x: Math.random() * VIEW_WIDTH,
       y: Math.random() * VIEW_HEIGHT,
@@ -84,12 +84,12 @@ for (let i = 0; i < 1; i++) {
 }
 
 setInterval(() => {
-  if (runtime.getRoom('default').entities.size >= 150) {
+  if (runtime.getRoom('system1').entities.size >= 150) {
     return;
   }
 
   const size = Math.ceil(Math.random() * 10) + 10;
-  runtime.createEntity<ILonglostEntity>('default', 'asteroid', {
+  runtime.createEntity<ILonglostEntity>('system1', 'asteroid', {
     position: {
       x: Math.random() * VIEW_WIDTH,
       y: Math.random() * VIEW_HEIGHT,
@@ -101,7 +101,7 @@ setInterval(() => {
   });
 
   for (let i = 0; i < 7; i++) {
-    runtime.createEntity('default', 'wanderer', {
+    runtime.createEntity('system1', 'wanderer', {
       position: {
         x: Math.random() * VIEW_WIDTH,
         y: Math.random() * VIEW_HEIGHT,

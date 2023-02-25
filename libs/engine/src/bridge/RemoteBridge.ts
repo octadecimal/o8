@@ -19,16 +19,14 @@ export class RemoteBridge implements IBridge {
 
   private _connected: boolean = false;
 
-  // public readonly runtime: Runtime;
   private readonly _socket: Socket;
 
   /**
    * Constructor.
    */
-  public constructor() {
+  public constructor(endpoint: string) {
     console.log('Connecting...');
-    this._socket = connect('http://localhost:3333');
-    // this._socket = connect('https://longlost-server.herokuapp.com');
+    this._socket = connect(endpoint);
 
     this._socket.on('connect', () => {
       console.log('Connected.');
