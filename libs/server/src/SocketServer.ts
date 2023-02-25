@@ -10,7 +10,7 @@ export class SocketServer {
   private _clients = new Map<string, Socket>();
   private _rooms: string[] = [];
 
-  public constructor(runtime: Runtime) {
+  public constructor(runtime: Runtime, options: cors.CorsOptions) {
     this._runtime = runtime;
 
     // Configure express.
@@ -26,10 +26,7 @@ export class SocketServer {
 
     // Start socket io.
     this._io = new Server(server, {
-      cors: {
-        origin: ['https://longlost.herokuapp.com', 'https://longlost.net', 'https://www.longlost.net', 'http://localhost:4200'],
-        methods: ['GET', 'POST'],
-      },
+      cors: options,
     });
 
     // Socket events.

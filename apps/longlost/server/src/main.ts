@@ -6,7 +6,10 @@ import { SocketServer } from '@o8/server';
 const runtime = new Runtime(configureCore());
 
 // Create server.
-const server = new SocketServer(runtime);
+const server = new SocketServer(runtime, {
+  origin: ['https://longlost.herokuapp.com', 'https://longlost.net', 'https://www.longlost.net', 'http://localhost:4200'],
+  methods: ['GET', 'POST'],
+});
 
 runtime.onEntityCreated = entity => {
   for (const client of server.clients.values()) {
