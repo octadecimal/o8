@@ -8,7 +8,6 @@ export class SocketServer {
   private _runtime: Runtime;
   private _io: Server;
   private _clients = new Map<string, Socket>();
-  private _rooms: string[] = [];
 
   public constructor(runtime: Runtime, corsOptions: cors.CorsOptions) {
     this._runtime = runtime;

@@ -11,21 +11,21 @@ const server = new SocketServer(runtime, {
   methods: ['GET', 'POST'],
 });
 
-runtime.onEntityCreated.add(entity => {
+runtime.onEntityCreated.add((room, entity) => {
   for (const client of server.clients.values()) {
     client.emit('create-entity', entity);
   }
 });
 
-runtime.onEntityUpdated.add(entity => {
+runtime.onEntityUpdated.add((room, entity) => {
   for (const client of server.clients.values()) {
     client.emit('update-entity', entity);
   }
 });
 
-runtime.onEntityDeleted.add(id => {
+runtime.onEntityDeleted.add((room, entity) => {
   for (const client of server.clients.values()) {
-    client.emit('delete-entity', id);
+    client.emit('delete-entity', entity);
   }
 });
 

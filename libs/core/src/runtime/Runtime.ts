@@ -5,7 +5,6 @@ import { IEntity } from '../api/IEntity';
 import { IEntityDefinition } from '../api/IEntityDefinition';
 import { IRuntimeConfig } from '../api/IRuntimeConfig';
 import { IStateMachineDefinition } from '../api/IStateMachineDefinition';
-import { distanceBetween } from '../math/distance';
 import { Room } from './Room';
 
 let NEXT_ID = 0;
@@ -16,9 +15,9 @@ let NEXT_ID = 0;
  * on a server for multiplayer games.
  */
 export class Runtime {
-  public readonly onEntityCreated: Signal<(entity: IEntity) => void> = new Signal();
-  public readonly onEntityUpdated: Signal<(entity: IEntity) => void> = new Signal();
-  public readonly onEntityDeleted: Signal<(id: string) => void> = new Signal();
+  public readonly onEntityCreated: Signal<(room: string, entity: IEntity) => void> = new Signal();
+  public readonly onEntityUpdated: Signal<(room: string, entity: IEntity) => void> = new Signal();
+  public readonly onEntityDeleted: Signal<(room: string, id: string) => void> = new Signal();
 
   private readonly _rooms: Map<string, Room> = new Map();
   private readonly _machines: Map<PropertyKey, IStateMachineDefinition> = new Map();
@@ -74,6 +73,9 @@ export class Runtime {
     setInterval(this.update.bind(this), 100);
   }
 
+  /**
+   * Creates and returns a unique entity id.
+   */
   public createEntityId(): string {
     // return nanoid(8);
     return (NEXT_ID++).toString();
@@ -99,11 +101,15 @@ export class Runtime {
     this._entities.set(definition.type, definition);
   }
 
+  /**
+   * Creates and returns a new room.
+   * @param id Room id.
+   */
   public createRoom(id: string): Room {
     const room = new Room(id, this);
-    room.onEntityCreated.add(this.onEntityCreated.dispatch.bind(this));
-    room.onEntityUpdated.add(this.onEntityUpdated.dispatch.bind(this));
-    room.onEntityDeleted.add(this.onEntityDeleted.dispatch.bind(this));
+    room.onEntityCreated.add(entity => this.onEntityCreated.dispatch(id, entity));
+    room.onEntityUpdated.add(entity => this.onEntityUpdated.dispatch(id, entity));
+    room.onEntityDeleted.add(entity => this.onEntityDeleted.dispatch(id, entity));
 
     this._rooms.set(id, room);
 
@@ -111,6 +117,10 @@ export class Runtime {
     return room;
   }
 
+  /**
+   * Gets a room. Throws if room does not exist.
+   * @param id
+   */
   public getRoom(id: string): Room {
     const room = this._rooms.get(id);
     invariant(room, `Cannot get room. Room not found: ${id}`);
@@ -135,77 +145,6 @@ export class Runtime {
    */
   public deleteEntity(room: string, id: string) {
     return this.getRoom(room).deleteEntity(id);
-  }
-
-  /**
-   * Sends an event to an entity's state machine.
-   * @param entityId Entity ID.
-   * @param event  Event to be sent.
-   */
-  public sendEvent<TEvents extends PropertyKey = any>(roomId: string, entityId: string, event: TEvents) {
-    const entity = this.getEntity(roomId, entityId);
-    const entityDefinition = this.getEntityDefinition(entity.type);
-    const machineDefinition = this.getStateMachineDefinition(entityDefinition.machine.type);
-
-    let originalState = cloneDeep(entity.state);
-
-    // Find global events...
-    if (machineDefinition.on) {
-      if (machineDefinition.on[event]) {
-        entity.state = machineDefinition.on[event];
-        this.onEntityUpdated.dispatch(entity);
-      }
-    }
-
-    // Find state events...
-    for (const stateName of Object.keys(machineDefinition.states)) {
-      if (machineDefinition.states[stateName].on?.[event]) {
-        entity.state = machineDefinition.states[stateName].on?.[event];
-        this.onEntityUpdated.dispatch(entity);
-      }
-    }
-
-    // If state transitioned, update again.
-    if (originalState !== entity.state) {
-      this.update();
-    }
-  }
-
-  /**
-   * Update tick.
-   */
-  private update() {
-    // Update time.
-    this.updateTime();
-
-    // If a deltaTime has not yet been established, skip this frame.
-    if (!this._deltaTime) {
-      return;
-    }
-
-    // Update all rooms.
-    for (const room of this._rooms.values()) {
-      room.update(this._deltaTime);
-    }
-  }
-
-  /**
-   * Updates time for the current tick.
-   */
-  private updateTime() {
-    // Get current time.
-    const now = Date.now();
-
-    // If time has been established, calculate delta time.
-    if (this._time) {
-      this._deltaTime = now - this._time;
-    }
-
-    // Save current time.
-    this._time = now;
-
-    // Return time information.
-    return { now: this._time, dt: this._deltaTime ?? 0 };
   }
 
   /**
@@ -250,5 +189,76 @@ export class Runtime {
     const definition = this._machines.get(type);
     invariant(definition, `State machine definition not found: ${type.toString()}`);
     return definition;
+  }
+
+  /**
+   * Sends an event to an entity's state machine.
+   * @param entityId Entity ID.
+   * @param event  Event to be sent.
+   */
+  public sendEvent<TEvents extends PropertyKey = any>(roomId: string, entityId: string, event: TEvents) {
+    const entity = this.getEntity(roomId, entityId);
+    const entityDefinition = this.getEntityDefinition(entity.type);
+    const machineDefinition = this.getStateMachineDefinition(entityDefinition.machine.type);
+
+    let originalState = cloneDeep(entity.state);
+
+    // Find global events...
+    if (machineDefinition.on) {
+      if (machineDefinition.on[event]) {
+        entity.state = machineDefinition.on[event];
+        this.onEntityUpdated.dispatch(roomId, entity);
+      }
+    }
+
+    // Find state events...
+    for (const stateName of Object.keys(machineDefinition.states)) {
+      if (machineDefinition.states[stateName].on?.[event]) {
+        entity.state = machineDefinition.states[stateName].on?.[event];
+        this.onEntityUpdated.dispatch(roomId, entity);
+      }
+    }
+
+    // If state transitioned, update again.
+    if (originalState !== entity.state) {
+      this.update();
+    }
+  }
+
+  /**
+   * Update tick.
+   */
+  private update() {
+    // Update time.
+    this.updateTime();
+
+    // If a deltaTime has not yet been established, skip this frame.
+    if (!this._deltaTime) {
+      return;
+    }
+
+    // Update all rooms.
+    for (const room of this._rooms.values()) {
+      room.update(this._deltaTime);
+    }
+  }
+
+  /**
+   * Updates time for the current tick.
+   */
+  private updateTime() {
+    // Get current time.
+    const now = Date.now();
+
+    // If time has been established, calculate delta time.
+    if (this._time) {
+      this._deltaTime = now - this._time;
+    }
+
+    // Save current time.
+    this._time = now;
+
+    // Return time information.
+    return { now: this._time, dt: this._deltaTime ?? 0 };
   }
 }
