@@ -9,5 +9,5 @@ export * from './math/distance';
 export * from './math/angle';
 export * from './math/clamp';
 export * from './math/lerp';
-export * from './Runtime';
+export * from './runtime/Runtime';
 export * from './types/Constructor';

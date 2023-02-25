@@ -34,7 +34,7 @@ export const LonglostAsteroid = (): IEntityDefinition<ILonglostEntity, ILonglost
         action.entity.size = usedCapacity;
       },
       Destroying: action => {
-        action.runtime.destroyEntity(action.entity.id);
+        action.room.deleteEntity(action.entity.id);
       },
     },
   };

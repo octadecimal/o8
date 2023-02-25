@@ -7,7 +7,7 @@ export interface IEntity<TStates extends PropertyKey = any> {
   /**
    * Unique entity id.
    */
-  id: PropertyKey;
+  id: string;
 
   /**
    * The entity type.

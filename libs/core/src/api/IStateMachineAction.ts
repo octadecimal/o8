@@ -1,4 +1,5 @@
-import { Runtime } from '../Runtime';
+import { Room } from '../runtime/Room';
+import { Runtime } from '../runtime/Runtime';
 import { IEntity } from './IEntity';
 import { IStateMachine } from './IStateMachine';
 
@@ -10,6 +11,11 @@ export interface IStateMachineAction<TEntity extends IEntity = any, TMachine ext
    * The entity which is performing a state action.
    */
   entity: TEntity;
+
+  /**
+   * The current room.
+   */
+  room: Room;
 
   /**
    * The current time.

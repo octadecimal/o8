@@ -34,7 +34,7 @@ export const LonglostFighter = (): IEntityDefinition<ILonglostEntity, ILonglostE
       },
 
       AcquiringTarget: action => {
-        const target = action.runtime.getNearestEntity<ILonglostEntity>(action.entity, 'wanderer');
+        const target = action.room.getNearestEntity<ILonglostEntity>(action.entity, 'wanderer');
 
         if (target) {
           setTarget(action.entity, target, action.currentTime);
@@ -43,7 +43,7 @@ export const LonglostFighter = (): IEntityDefinition<ILonglostEntity, ILonglostE
       },
 
       ApproachingTarget: action => {
-        const target = action.runtime.getEntityMaybe<ILonglostEntity>(action.entity.target?.entity);
+        const target = action.room.getEntityMaybe<ILonglostEntity>(action.entity.target?.entity);
 
         if (!target) {
           action.send('TARGET_INVALIDATED');
@@ -59,7 +59,7 @@ export const LonglostFighter = (): IEntityDefinition<ILonglostEntity, ILonglostE
 
       AcquiringAction: action => {
         if (action.entity.target.entity) {
-          action.runtime.destroyEntity(action.entity.target.entity);
+          action.room.deleteEntity(action.entity.target.entity);
         }
 
         action.send('TARGET_INVALIDATED');

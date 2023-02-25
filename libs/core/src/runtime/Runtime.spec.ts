@@ -1,7 +1,7 @@
-import { IEntity } from './api/IEntity';
-import { IEntityDefinition } from './api/IEntityDefinition';
-import { IRuntimeConfig } from './api/IRuntimeConfig';
-import { IStateMachineDefinition } from './api/IStateMachineDefinition';
+import { IEntity } from '../api/IEntity';
+import { IEntityDefinition } from '../api/IEntityDefinition';
+import { IRuntimeConfig } from '../api/IRuntimeConfig';
+import { IStateMachineDefinition } from '../api/IStateMachineDefinition';
 import { Runtime } from './Runtime';
 
 // prettier-ignore
@@ -63,6 +63,8 @@ describe('Runtime', () => {
 
   describe('entities', () => {
     let entity: IEntity;
+
+    beforeAll(() => {});
 
     beforeEach(() => {
       // Create machine definition.

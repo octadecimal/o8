@@ -4,14 +4,14 @@ export interface ILonglostEntity extends IEntity {
   size: number;
 
   origin: {
-    entity?: PropertyKey;
+    entity?: string;
     x: number;
     y: number;
     r: number;
   };
 
   target: {
-    entity?: PropertyKey;
+    entity?: string;
     x: number;
     y: number;
     // r: number;

@@ -49,9 +49,9 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
 
         // Get target.
         if (entity.task.type === 'deposit') {
-          target = action.runtime.getNearestEntity<ILonglostEntity>(entity, 'starbase');
+          target = action.room.getNearestEntity<ILonglostEntity>(entity, 'starbase');
         } else {
-          target = action.runtime.getNearestEntity<ILonglostEntity>(entity, 'asteroid');
+          target = action.room.getNearestEntity<ILonglostEntity>(entity, 'asteroid');
         }
 
         // Handle target.
@@ -66,7 +66,7 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
 
       ApproachingTarget: action => {
         // Get target.
-        const target = action.runtime.getEntityMaybe<ILonglostEntity>(action.entity.target?.entity);
+        const target = action.room.getEntityMaybe<ILonglostEntity>(action.entity.target?.entity);
 
         // Exit if target no longer exists.
         if (!target) {
@@ -97,7 +97,7 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
 
       ChargingAction: action => {
         // Get target.
-        const target = action.runtime.getEntityMaybe<ILonglostEntity>(action.entity.target?.entity);
+        const target = action.room.getEntityMaybe<ILonglostEntity>(action.entity.target?.entity);
 
         // Exit if target no longer exists.
         if (!target) {
@@ -114,7 +114,7 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
         const entity = action.entity;
 
         // Get target.
-        const target = action.runtime.getEntityMaybe<ILonglostEntity>(action.entity.target?.entity);
+        const target = action.room.getEntityMaybe<ILonglostEntity>(action.entity.target?.entity);
 
         // Exit if target no longer exists.
         if (!target) {
@@ -132,7 +132,7 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
 
           // Transfer storage: target -> entity
           transferStorage(target, entity, { iron: 1 });
-          action.runtime.invalidateEntity(target);
+          action.room.invalidateEntity(target);
 
           // Capacity full.
           if (!hasFreeCapacity(entity)) {
@@ -149,7 +149,7 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
         if (entity.task.type === 'deposit') {
           // Deposit to target.
           transferEntireStorage(entity, target);
-          action.runtime.invalidateEntity(target);
+          action.room.invalidateEntity(target);
 
           // Target invalidated.
           action.send('TARGET_INVALIDATED');

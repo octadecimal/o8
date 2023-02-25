@@ -11,39 +11,36 @@ const server = new SocketServer(runtime, {
   methods: ['GET', 'POST'],
 });
 
-runtime.onEntityCreated = entity => {
+runtime.onEntityCreated.add(entity => {
   for (const client of server.clients.values()) {
     client.emit('create-entity', entity);
   }
-};
+});
 
-runtime.onEntityUpdated = entity => {
+runtime.onEntityUpdated.add(entity => {
   for (const client of server.clients.values()) {
     client.emit('update-entity', entity);
   }
-};
+});
 
-runtime.onEntityMerged = (id, incoming) => {
-  for (const client of server.clients.values()) {
-    client.emit('merge-entity', id, incoming);
-  }
-};
-
-runtime.onEntityDeleted = id => {
+runtime.onEntityDeleted.add(id => {
   for (const client of server.clients.values()) {
     client.emit('delete-entity', id);
   }
-};
+});
 
 // -------------------------------------------------------------------------------
 
 const VIEW_WIDTH = 1920 / 2;
 const VIEW_HEIGHT = 1080 / 2;
 
+// Create room.
+runtime.createRoom('default');
+
 // Create asteroids.
 for (let i = 0; i < 75; i++) {
   const size = Math.ceil(Math.random() * 5) + 3;
-  runtime.createEntity<ILonglostEntity>('asteroid', {
+  runtime.createEntity<ILonglostEntity>('default', 'asteroid', {
     position: {
       x: Math.random() * VIEW_WIDTH,
       y: Math.random() * VIEW_HEIGHT,
@@ -57,7 +54,7 @@ for (let i = 0; i < 75; i++) {
 
 // Create starbase.
 for (let i = 0; i < 1; i++) {
-  runtime.createEntity<ILonglostEntity>('starbase', {
+  runtime.createEntity<ILonglostEntity>('default', 'starbase', {
     position: {
       // x: Math.random() * VIEW_WIDTH,
       // y: Math.random() * VIEW_HEIGHT,
@@ -69,7 +66,7 @@ for (let i = 0; i < 1; i++) {
 
 // Create initial test entities.
 for (let i = 0; i < 50; i++) {
-  runtime.createEntity('wanderer', {
+  runtime.createEntity('default', 'wanderer', {
     position: {
       x: Math.random() * VIEW_WIDTH,
       y: Math.random() * VIEW_HEIGHT,
@@ -78,7 +75,7 @@ for (let i = 0; i < 50; i++) {
 }
 
 for (let i = 0; i < 1; i++) {
-  runtime.createEntity('fighter', {
+  runtime.createEntity('default', 'fighter', {
     position: {
       x: Math.random() * VIEW_WIDTH,
       y: Math.random() * VIEW_HEIGHT,
@@ -87,12 +84,12 @@ for (let i = 0; i < 1; i++) {
 }
 
 setInterval(() => {
-  if (runtime.entities.size >= 150) {
+  if (runtime.getRoom('default').entities.size >= 150) {
     return;
   }
 
   const size = Math.ceil(Math.random() * 10) + 10;
-  runtime.createEntity<ILonglostEntity>('asteroid', {
+  runtime.createEntity<ILonglostEntity>('default', 'asteroid', {
     position: {
       x: Math.random() * VIEW_WIDTH,
       y: Math.random() * VIEW_HEIGHT,
@@ -104,7 +101,7 @@ setInterval(() => {
   });
 
   for (let i = 0; i < 7; i++) {
-    runtime.createEntity('wanderer', {
+    runtime.createEntity('default', 'wanderer', {
       position: {
         x: Math.random() * VIEW_WIDTH,
         y: Math.random() * VIEW_HEIGHT,

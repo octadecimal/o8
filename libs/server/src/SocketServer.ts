@@ -43,7 +43,7 @@ export class SocketServer {
 
     // Create initial entities.
     // TODO: This should be moved.
-    for (const entity of this._runtime.entities.values()) {
+    for (const entity of this._runtime.getRoom('default').entities.values()) {
       socket.emit('create-entity', entity);
     }
 
