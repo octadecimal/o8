@@ -36,6 +36,7 @@ export const LonglostSystem = (): IEntityDefinition<ILonglostEntity, ILonglostSt
 
           const starSize = rng.rangeInt(5, 10);
           const planetCount = rng.rangeInt(2, 9);
+          const asteroidBeltCount = rng.rangeInt(1, 3);
 
           console.log('-----------------------------');
           console.log('Star size:', starSize);
@@ -51,20 +52,29 @@ export const LonglostSystem = (): IEntityDefinition<ILonglostEntity, ILonglostSt
           });
 
           // Create planets.
-          let planetDistanceOffset = 0;
+          let distanceOffset = 0;
           for (let i = 0; i < planetCount; i++) {
-            planetDistanceOffset += rng.rangeInt(100, 200);
-            const distance = i * 100 + planetDistanceOffset;
+            distanceOffset += rng.rangeInt(100, 200);
+            const distance = i * 100 + distanceOffset;
             const angle = Math.PI * 2 * rng.float();
 
-            const planet = action.room.createEntity<ILonglostEntity>('planet', {
+            action.room.createEntity<ILonglostEntity>('planet', {
               position: {
                 x: Math.sin(angle) * distance,
                 y: Math.cos(angle) * distance,
               },
             });
+          }
 
-            console.log(planet.position);
+          // Create asteroid belts.
+          distanceOffset = 300;
+          for (let i = 0; i < asteroidBeltCount; i++) {
+            distanceOffset += rng.rangeInt(100, 200);
+            const distance = i * 400 + distanceOffset;
+
+            action.room.createEntity<ILonglostEntity>('asteroidBelt', {
+              size: distance,
+            });
           }
         }
 

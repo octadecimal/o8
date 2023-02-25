@@ -42,7 +42,7 @@ export class LonglostAsteroidView extends LonglostEntityView<Entity> {
 
   private draw() {
     this._shape.clear();
-    this._shape.beginFill(0x202020);
+    this._shape.beginFill(0x404040);
     this._shape.drawCircle(0, 0, this.entity.size);
     this._shape.endFill();
   }

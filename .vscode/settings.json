@@ -116,7 +116,8 @@
     "libs/server/tsconfig.lib.json": true,
     "apps/longlost/client/nginx.conf": true,
     "apps/longlost/client/default.conf.template": true,
-    "apps/longlost/client/Dockerfile": true
+    "apps/longlost/client/Dockerfile": true,
+    "yarn-error.log": true
   },
   "hide-files.files": [
     "yarn.lock",
@@ -228,7 +229,8 @@
     "libs/server/tsconfig.lib.json",
     "apps/longlost/client/nginx.conf",
     "apps/longlost/client/default.conf.template",
-    "apps/longlost/client/Dockerfile"
+    "apps/longlost/client/Dockerfile",
+    "yarn-error.log"
   ],
   "cSpell.words": ["xstate"],
   "typescript.tsdk": "node_modules\\typescript\\lib"

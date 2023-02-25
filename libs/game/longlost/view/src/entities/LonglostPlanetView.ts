@@ -26,7 +26,7 @@ export class LonglostPlanetView extends LonglostEntityView<Entity> {
     this._shape = new Graphics();
     this.addChild(this._shape);
 
-    this._orbit.lineStyle({ color: 0x353535, width: 1 });
+    this._orbit.lineStyle({ color: 0x222222, width: 1 });
     this._orbit.drawCircle(0, 0, distanceBetween(this.entity.position, { x: 0, y: 0 }));
     this._orbit.endFill();
 
@@ -38,8 +38,5 @@ export class LonglostPlanetView extends LonglostEntityView<Entity> {
   public update(time: number): void {
     this._shape.x = this.entity.position.x;
     this._shape.y = this.entity.position.y;
-
-    // this._orbit.x = this.entity.position.x;
-    // this._orbit.y = this.entity.position.y;
   }
 }

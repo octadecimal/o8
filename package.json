@@ -3,8 +3,8 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "deploy:server": "heroku container:push worker --app=longlost-server --recursive && heroku container:release worker --app=longlost-server",
-    "deploy:client": "heroku container:push web --app=longlost --recursive && heroku container:release web --app=longlost"
+    "ls": "nx serve longlost-server",
+    "lc": "nx serve longlost-client"
   },
   "private": true,
   "dependencies": {

@@ -1,4 +1,5 @@
 import { IEngineConfig } from '@o8/engine';
+import { LonglostAsteroidBeltViewDefinition } from './entities/LonglostAsteroidBeltView';
 import { LonglostAsteroidViewDefinition } from './entities/LonglostAsteroidView';
 import { LonglostFighterViewDefinition } from './entities/LonglostFighterView';
 import { LonglostPlanetViewDefinition } from './entities/LonglostPlanetView';
@@ -13,6 +14,7 @@ export const configureView = (): IEngineConfig => {
       LonglostSystemViewDefinition,
       LonglostStarViewDefinition,
       LonglostPlanetViewDefinition,
+      LonglostAsteroidBeltViewDefinition,
       LonglostWandererViewDefinition,
       LonglostAsteroidViewDefinition,
       LonglostStarbaseViewDefinition,
