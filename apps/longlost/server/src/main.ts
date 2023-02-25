@@ -1,6 +1,7 @@
 import { Runtime } from '@o8/core';
 import { configureCore, ILonglostEntity } from '@o8/game/longlost/core';
 import { SocketServer } from '@o8/server';
+import { nanoid } from 'nanoid';
 
 // Create runtime.
 const runtime = new Runtime(configureCore());
@@ -15,6 +16,18 @@ const server = new SocketServer(runtime, {
 
 const VIEW_WIDTH = 1920 / 2;
 const VIEW_HEIGHT = 1080 / 2;
+
+export const createSystem = (id: string) => {
+  // Create room for system.
+  const room = runtime.createRoom(id);
+
+  // Create system entity.
+  const system = room.createEntity<ILonglostEntity>('system', {
+    seed: nanoid(16),
+  });
+};
+
+createSystem('test');
 
 export const setupRoom = (room: string) => {
   runtime.createRoom(room);

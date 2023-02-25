@@ -7,7 +7,7 @@ export const LonglostAsteroid = (): IEntityDefinition<ILonglostEntity, ILonglost
   return {
     type: 'asteroid',
     machine: LonglostStaticEntityStateMachine,
-    initialState: 'Idling',
+    initialState: 'Spawning',
 
     defaults: {
       size: 10,
@@ -24,6 +24,10 @@ export const LonglostAsteroid = (): IEntityDefinition<ILonglostEntity, ILonglost
     },
 
     actions: {
+      Spawning: action => {
+        action.send('IDLE');
+      },
+
       Idling: action => {
         const usedCapacity = getUsedCapacity(action.entity);
         if (usedCapacity <= 0) {

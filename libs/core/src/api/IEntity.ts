@@ -20,6 +20,11 @@ export interface IEntity<TStates extends PropertyKey = any> {
   state: TStates;
 
   /**
+   * Optional seed for this entity.
+   */
+  seed?: any;
+
+  /**
    * Entity position.
    */
   position: IVector;

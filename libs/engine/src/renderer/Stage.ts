@@ -40,6 +40,8 @@ export class Stage extends Container {
 
     if (this._downKeys.get('x')) {
       this.zoom = 1;
+      this.camera.x = 0;
+      this.camera.y = 0;
     }
   }
 

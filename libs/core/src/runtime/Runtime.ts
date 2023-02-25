@@ -1,4 +1,5 @@
 import { cloneDeep } from 'lodash';
+import { nanoid } from 'nanoid';
 import invariant from 'ts-invariant';
 import { Signal } from 'type-signals';
 import { IEntity } from '../api/IEntity';
@@ -77,8 +78,8 @@ export class Runtime {
    * Creates and returns a unique entity id.
    */
   public createEntityId(): string {
-    // return nanoid(8);
-    return (NEXT_ID++).toString();
+    return nanoid(8);
+    // return (NEXT_ID++).toString();
   }
 
   /**
