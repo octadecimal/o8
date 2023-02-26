@@ -10,7 +10,7 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
   return {
     type: 'wanderer',
     machine: LonglostEntityStateMachine,
-    initialState: 'AcquiringTask',
+    initialState: 'Spawning',
 
     defaults: {
       position: {
@@ -25,6 +25,10 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
     },
 
     actions: {
+      Spawning: action => {
+        action.send('SPAWNED');
+      },
+
       AcquiringTask: action => {
         action.entity.action = undefined;
 
@@ -88,7 +92,7 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
         action.entity.action = {
           type: 'mine',
           start: action.currentTime,
-          time: 10000,
+          duration: 100,
         };
 
         // Action acquired.

@@ -26,7 +26,7 @@ export interface ILonglostEntity extends IEntity {
   action?: {
     type: PropertyKey;
     start: number;
-    time: number;
+    duration: number;
   };
 
   capacity: number;

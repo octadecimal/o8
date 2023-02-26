@@ -25,6 +25,11 @@ export interface IEntity<TStates extends PropertyKey = any> {
   seed?: any;
 
   /**
+   * Optional id of an entity that is the parent for this entity.
+   */
+  parent?: string;
+
+  /**
    * Entity position.
    */
   position: IVector;

@@ -1,11 +1,12 @@
 import { IEntityDefinition, SeedRandom } from '@o8/core';
 import { ILonglostEntity } from '../api/ILonglostEntity';
-import { ILonglostStaticEntityStateMachine, LonglostStaticEntityStateMachine } from '../states/LonglostStaticEntityStateMachine';
+import { ILonglostEntityStateMachine, LonglostEntityStateMachine } from '../states/LonglostEntityStateMachine';
+import { isActionCharged } from '../utils/isActionCharged';
 
-export const LonglostAsteroidBelt = (): IEntityDefinition<ILonglostEntity, ILonglostStaticEntityStateMachine> => {
+export const LonglostAsteroidBelt = (): IEntityDefinition<ILonglostEntity, ILonglostEntityStateMachine> => {
   return {
     type: 'asteroidBelt',
-    machine: LonglostStaticEntityStateMachine,
+    machine: LonglostEntityStateMachine,
     initialState: 'Spawning',
 
     defaults: {
@@ -21,12 +22,14 @@ export const LonglostAsteroidBelt = (): IEntityDefinition<ILonglostEntity, ILong
 
     actions: {
       Spawning: action => {
-        const rng = new SeedRandom(action.entity.id);
+        const rng = action.room.rng;
 
+        // Spawn asteroids.
         for (let i = 0; i < 100; i++) {
           const size = rng.rangeInt(1, 6);
           const angle = Math.PI * 2 * rng.float();
           action.room.createEntity<ILonglostEntity>('asteroid', {
+            parent: action.entity.id,
             size,
             storage: {
               iron: size,
@@ -38,12 +41,69 @@ export const LonglostAsteroidBelt = (): IEntityDefinition<ILonglostEntity, ILong
           });
         }
 
-        action.send('IDLE');
+        action.send('SPAWNED');
       },
 
-      Idling: action => {},
+      AcquiringTask: action => {
+        action.send('TASK_ACQUIRED');
+      },
+      AcquiringTarget: action => {
+        action.send('TARGET_ACQUIRED');
+      },
+      ApproachingTarget: action => {
+        action.send('TARGET_REACHED');
+      },
+      AcquiringAction: action => {
+        action.entity.action = {
+          type: 'spawn-asteroid',
+          start: action.currentTime,
+          duration: 1000 * Math.random() + 2500,
+        };
 
-      Destroying: action => {},
+        action.send('ACTION_ACQUIRED');
+      },
+      ChargingAction: action => {
+        if (isActionCharged(action.entity, action.currentTime)) {
+          action.send('ACTION_CHARGED');
+        }
+      },
+      PerformingAction: action => {
+        // Get child asteroids.
+        const asteroids = action.room.getEntityWhere<ILonglostEntity>(e => e.parent === action.entity.id);
+
+        // Ignore action if belt is at capacity.
+        if (asteroids.length >= action.entity.capacity) {
+          action.send('TARGET_INVALIDATED');
+          return;
+        }
+
+        if (action.room.rng.float() < 0.5) {
+          const asteroidSize = 1;
+          const angle = Math.PI * 2 * action.room.rng.float();
+
+          action.room.createEntity<ILonglostEntity>('asteroid', {
+            parent: action.entity.id,
+            size: asteroidSize,
+            storage: {
+              iron: asteroidSize,
+            },
+            position: {
+              x: Math.sin(angle) * action.entity.size + action.room.rng.rangeInt(-20, 20),
+              y: Math.cos(angle) * action.entity.size + action.room.rng.rangeInt(-20, 20),
+            },
+          });
+        } else if (asteroids.length > 0) {
+          const asteroid = asteroids[action.room.rng.rangeInt(0, asteroids.length)];
+
+          if (asteroid.size <= 20) {
+            asteroid.size++;
+            action.entity.storage['iron']++;
+            action.room.invalidateEntity(asteroid);
+          }
+        }
+
+        action.send('TARGET_INVALIDATED');
+      },
     },
   };
 };

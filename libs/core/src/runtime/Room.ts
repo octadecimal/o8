@@ -3,12 +3,15 @@ import invariant from 'ts-invariant';
 import { Signal } from 'type-signals';
 import { IEntity } from '../api/IEntity';
 import { distanceBetween } from '../math/distance';
+import { SeedRandom } from '../math/SeedRandom';
 import { Runtime } from './Runtime';
 
 export class Room {
   public readonly onEntityCreated: Signal<(entity: IEntity) => void> = new Signal();
   public readonly onEntityUpdated: Signal<(entity: IEntity) => void> = new Signal();
   public readonly onEntityDeleted: Signal<(id: string) => void> = new Signal();
+
+  public readonly rng: SeedRandom;
 
   public readonly id: string;
   public readonly entities: Map<string, IEntity> = new Map();
@@ -24,6 +27,7 @@ export class Room {
   public constructor(id: string, runtime: Runtime) {
     this.id = id;
     this._runtime = runtime;
+    this.rng = new SeedRandom(id);
   }
 
   /**
@@ -51,6 +55,16 @@ export class Room {
     }
     const entity = this.entities.get(id);
     return entity as TEntity;
+  }
+
+  public getEntityWhere<TEntity extends IEntity = IEntity>(predicate: (e: Partial<TEntity>) => boolean): TEntity[] {
+    const out: TEntity[] = [];
+    for (const entity of this.entities.values()) {
+      if (predicate(entity as TEntity)) {
+        out.push(entity as TEntity);
+      }
+    }
+    return out;
   }
 
   /**

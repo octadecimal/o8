@@ -23,6 +23,10 @@ export const LonglostFighter = (): IEntityDefinition<ILonglostEntity, ILonglostE
     },
 
     actions: {
+      Spawning: action => {
+        action.send('SPAWNED');
+      },
+
       AcquiringTask: action => {
         action.entity.task = {
           type: 'fight',

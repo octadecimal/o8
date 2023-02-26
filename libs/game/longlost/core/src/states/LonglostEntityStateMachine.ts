@@ -2,6 +2,7 @@ import { IStateMachine, IStateMachineDefinition } from '@o8/core';
 
 // prettier-ignore
 type States = 
+  | "Spawning"
   | "AcquiringTask"
   | "AcquiringTarget"
   | "ApproachingTarget"
@@ -11,6 +12,7 @@ type States =
 
 // prettier-ignore
 type Events =
+  | 'SPAWNED'
   | 'TASK_ACQUIRED'
   | 'TARGET_ACQUIRED'
   | 'TARGET_REACHED'
@@ -30,6 +32,11 @@ export const LonglostEntityStateMachine: IStateMachineDefinition<States, Events>
     TARGET_INVALIDATED: 'AcquiringTask',
   },
   states: {
+    Spawning: {
+      on: {
+        SPAWNED: 'AcquiringTask',
+      },
+    },
     AcquiringTask: {
       on: {
         TASK_ACQUIRED: 'AcquiringTarget',
