@@ -32,8 +32,8 @@ export const LonglostAsteroidBelt = (): IEntityDefinition<ILonglostEntity, ILong
               iron: size,
             },
             position: {
-              x: Math.sin(angle) * action.entity.size + rng.rangeInt(-50, 50),
-              y: Math.cos(angle) * action.entity.size + rng.rangeInt(-50, 50),
+              x: Math.sin(angle) * action.entity.size + rng.rangeInt(-20, 20),
+              y: Math.cos(angle) * action.entity.size + rng.rangeInt(-20, 20),
             },
           });
         }

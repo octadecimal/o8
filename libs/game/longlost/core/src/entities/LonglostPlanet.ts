@@ -21,6 +21,10 @@ export const LonglostPlanet = (): IEntityDefinition<ILonglostEntity, ILonglostSt
 
     actions: {
       Spawning: action => {
+        action.room.createEntity<ILonglostEntity>('starbase', {
+          position: action.entity.position,
+        });
+
         action.send('IDLE');
       },
 

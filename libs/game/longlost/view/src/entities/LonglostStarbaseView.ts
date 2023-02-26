@@ -1,11 +1,11 @@
-import { IEntityViewModelDefinition } from '@o8/engine';
+import { IEntityViewDefinition } from '@o8/engine';
 import { ILonglostEntity } from '@o8/game/longlost/core';
 import { Graphics, Text } from 'pixi.js';
 import { LonglostEntityView } from './LonglostEntityView';
 
 type Entity = ILonglostEntity;
 
-export const LonglostStarbaseViewDefinition = (): IEntityViewModelDefinition<Entity> => {
+export const LonglostStarbaseViewDefinition = (): IEntityViewDefinition<Entity> => {
   return {
     type: 'starbase',
     view: LonglostStarbaseView,
@@ -22,7 +22,7 @@ export class LonglostStarbaseView extends LonglostEntityView<Entity> {
     this._shape.beginFill(0x888888);
     this._shape.drawRect(-20, -20, 40, 40);
     this._shape.endFill();
-    this.addChild(this._shape);
+    // this.addChild(this._shape);
 
     this._shape.interactive = true;
     this._shape.on('pointerup', () => this.onClicked.dispatch(entity.id));

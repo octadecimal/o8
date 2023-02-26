@@ -76,6 +76,18 @@ export const LonglostSystem = (): IEntityDefinition<ILonglostEntity, ILonglostSt
               size: distance,
             });
           }
+
+          // TESTS
+          // action.room.createEntity<ILonglostEntity>('starbase');
+
+          for (let i = 0; i < 25; i++) {
+            action.room.createEntity<ILonglostEntity>('wanderer', {
+              position: {
+                x: rng.rangeInt(-750, 750),
+                y: rng.rangeInt(-750, 750),
+              },
+            });
+          }
         }
 
         action.send('IDLE');
