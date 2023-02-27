@@ -126,7 +126,7 @@ export class Room {
    * @param type Entity type to search for.
    * @returns Nearest entity of matching type, or undefined if none found.
    */
-  public getNearestEntity<TEntity extends IEntity = IEntity>(origin: TEntity, type: string): TEntity | undefined {
+  public getNearestEntity<TEntity extends IEntity = IEntity>(origin: TEntity, type: string, predicate?: (e: TEntity) => boolean): TEntity | undefined {
     let nearestEntity: TEntity | undefined = undefined;
     let nearestDistance = Number.POSITIVE_INFINITY;
 
@@ -135,8 +135,10 @@ export class Room {
         const distance = distanceBetween(origin.position, entity.position);
 
         if (distance < nearestDistance) {
-          nearestEntity = entity as TEntity;
-          nearestDistance = distance;
+          if (predicate === undefined || predicate?.(entity as TEntity) === true) {
+            nearestEntity = entity as TEntity;
+            nearestDistance = distance;
+          }
         }
       }
     }

@@ -32,6 +32,12 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
       AcquiringTask: action => {
         action.entity.action = undefined;
 
+        // Remove any interests of this target.
+        const target = action.room.getEntityMaybe<ILonglostEntity>(action.entity.target?.entity);
+        if (target?.interests) {
+          target.interests = target.interests.filter(t => t !== action.entity.id);
+        }
+
         // Get gather/deposit task, based on if entity has free capacity.
         const task = hasFreeCapacity(action.entity) ? 'gather' : 'deposit';
 
@@ -52,16 +58,23 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
         let target: ILonglostEntity | undefined;
 
         // Get target.
-        if (entity.task.type === 'deposit') {
-          target = action.room.getNearestEntity<ILonglostEntity>(entity, 'starbase');
-        } else {
-          target = action.room.getNearestEntity<ILonglostEntity>(entity, 'asteroid');
+        switch (entity.task.type) {
+          case 'deposit':
+            // Get nearest starbase.
+            target = action.room.getNearestEntity<ILonglostEntity>(entity, 'starbase');
+            break;
+          default:
+            // Get nearest asteroid with no interests.
+            target = action.room.getNearestEntity<ILonglostEntity>(entity, 'asteroid', e => e.interests === undefined || e.interests.length <= 0);
         }
 
         // Handle target.
         if (target) {
           // Set target.
           setTarget(entity, target, action.currentTime);
+
+          // Add as interest.
+          (target.interests ??= []).push(entity.id);
 
           // Target acquired.
           action.send('TARGET_ACQUIRED');
@@ -92,7 +105,7 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
         action.entity.action = {
           type: 'mine',
           start: action.currentTime,
-          duration: 5000,
+          duration: 500,
         };
 
         // Action acquired.

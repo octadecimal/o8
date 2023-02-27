@@ -31,4 +31,6 @@ export interface ILonglostEntity extends IEntity {
 
   capacity: number;
   storage: Record<PropertyKey, number>;
+
+  interests?: string[];
 }
