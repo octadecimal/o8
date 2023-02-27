@@ -20,6 +20,9 @@ export const LonglostStarbase = (): IEntityDefinition<ILonglostEntity, ILonglost
     },
 
     actions: {
+      Spawning: action => {
+        action.send('SPAWNED');
+      },
       AcquiringTask: action => {},
       AcquiringTarget: action => {},
       ApproachingTarget: action => {},

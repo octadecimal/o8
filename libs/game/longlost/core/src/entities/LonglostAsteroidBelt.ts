@@ -1,5 +1,6 @@
 import { IEntityDefinition, SeedRandom } from '@o8/core';
 import { ILonglostEntity } from '../api/ILonglostEntity';
+import { Options } from '../options';
 import { ILonglostEntityStateMachine, LonglostEntityStateMachine } from '../states/LonglostEntityStateMachine';
 import { isActionCharged } from '../utils/isActionCharged';
 
@@ -77,30 +78,31 @@ export const LonglostAsteroidBelt = (): IEntityDefinition<ILonglostEntity, ILong
           return;
         }
 
-        if (action.room.rng.float() < 0.5) {
-          const asteroidSize = 1;
-          const angle = Math.PI * 2 * action.room.rng.float();
+        // Increase random asteroid.
+        if (action.room.rng.float() < 0.1) {
+          const randomAsteroid = asteroids[action.room.rng.rangeInt(0, asteroids.length)];
+          if (randomAsteroid && randomAsteroid.size < Options.MAX_ASTEROID_SIZE) {
+            randomAsteroid.size++;
+            randomAsteroid.storage['iron']++;
 
-          action.room.createEntity<ILonglostEntity>('asteroid', {
-            parent: action.entity.id,
-            size: asteroidSize,
-            storage: {
-              iron: asteroidSize,
-            },
-            position: {
-              x: Math.sin(angle) * action.entity.size + action.room.rng.rangeInt(-20, 20),
-              y: Math.cos(angle) * action.entity.size + action.room.rng.rangeInt(-20, 20),
-            },
-          });
-        } else if (asteroids.length > 0) {
-          const asteroid = asteroids[action.room.rng.rangeInt(0, asteroids.length)];
-
-          if (asteroid.size <= 20) {
-            asteroid.size++;
-            action.entity.storage['iron']++;
-            action.room.invalidateEntity(asteroid);
+            action.send('TARGET_INVALIDATED');
+            return;
           }
         }
+
+        // Spawn new asteroid.
+        const angle = Math.PI * 2 * action.room.rng.float();
+        action.room.createEntity<ILonglostEntity>('asteroid', {
+          parent: action.entity.id,
+          size: 1,
+          storage: {
+            iron: 1,
+          },
+          position: {
+            x: Math.sin(angle) * action.entity.size + action.room.rng.rangeInt(-20, 20),
+            y: Math.cos(angle) * action.entity.size + action.room.rng.rangeInt(-20, 20),
+          },
+        });
 
         action.send('TARGET_INVALIDATED');
       },

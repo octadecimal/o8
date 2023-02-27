@@ -8,6 +8,7 @@ export * from './api/math/IVector';
 export * from './math/angle';
 export * from './math/clamp';
 export * from './math/distance';
+export * from './math/ease';
 export * from './math/lerp';
 export * from './math/SeedRandom';
 export * from './runtime/Runtime';

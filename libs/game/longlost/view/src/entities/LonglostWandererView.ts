@@ -1,4 +1,4 @@
-import { lerp } from '@o8/core';
+import { ease, lerp } from '@o8/core';
 import { EntityView, IEntityViewDefinition } from '@o8/engine';
 import { ILonglostEntity } from '@o8/game/longlost/core';
 import { clamp } from 'lodash';
@@ -41,7 +41,7 @@ export class LonglostWandererView extends EntityView<ILonglostEntity> {
 
     // Shadow.
     this._shadow = new Graphics();
-    this._shadow.beginFill(0x333333);
+    this._shadow.beginFill(0xff0000);
     this._shadow.drawCircle(0, 0, 1);
     // this.addChild(this._shadow);
 
@@ -75,8 +75,9 @@ export class LonglostWandererView extends EntityView<ILonglostEntity> {
       const progress = clamp((time - this.entity.task.start) / this.entity.task.time, 0, 1);
 
       // Lerp from origin to target.
-      this._shadow.x = lerp(this.entity.origin.x, this.entity.target.x, progress);
-      this._shadow.y = lerp(this.entity.origin.y, this.entity.target.y, progress);
+      const easeProgress = progress;
+      this._shadow.x = lerp(this.entity.origin.x, this.entity.target.x, easeProgress);
+      this._shadow.y = lerp(this.entity.origin.y, this.entity.target.y, easeProgress);
 
       // Debug
       this._origin.x = this.entity.origin.x;
@@ -86,8 +87,8 @@ export class LonglostWandererView extends EntityView<ILonglostEntity> {
     }
 
     // Step towards shadow.
-    this._shape.x = lerp(this._shape.x, this._shadow.x, 0.035);
-    this._shape.y = lerp(this._shape.y, this._shadow.y, 0.035);
+    this._shape.x = lerp(this._shape.x, this._shadow.x, 0.025);
+    this._shape.y = lerp(this._shape.y, this._shadow.y, 0.025);
 
     // Draw action progress.
     this._progressBG.clear();

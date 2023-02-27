@@ -60,7 +60,7 @@ export class SocketServer {
 
     // Ping.
     socket.on('ping', () => {
-      socket.emit('pong', this._runtime.time);
+      socket.emit('pong', Date.now());
     });
 
     // Change room.
@@ -80,5 +80,8 @@ export class SocketServer {
         socket.emit('create-entity', entity);
       }
     });
+
+    // Handshake.
+    socket.emit('handshake', Date.now());
   }
 }

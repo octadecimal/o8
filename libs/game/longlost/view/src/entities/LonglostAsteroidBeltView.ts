@@ -20,7 +20,7 @@ export class LonglostAsteroidBeltView extends LonglostEntityView<Entity> {
     super(entity);
 
     this._orbit = new Graphics();
-    this.addChild(this._orbit);
+    // this.addChild(this._orbit);
 
     this._orbit.lineStyle({ color: 0x111111, width: 1 });
     this._orbit.drawCircle(0, 0, this.entity.size);

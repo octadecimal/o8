@@ -22,8 +22,12 @@ export class Engine {
   private _entities: Map<PropertyKey, IEntity> = new Map();
   private _viewDefinitions: Map<PropertyKey, IEntityViewDefinition> = new Map();
 
+  private _previousTime: number | undefined;
+  private _deltaTime: number | undefined;
+
   private _syncTime: number;
   private _time: number;
+  private _timeSinceSync: number = 0;
 
   /**
    * Constructor.
@@ -38,9 +42,20 @@ export class Engine {
     for (const entity of config.views) {
       this.registerEntity(entity());
     }
+  }
 
-    // Start updating.
-    this.update(Date.now());
+  /**
+   * Latency.
+   */
+  public get latency(): number {
+    return this._bridge?.latency ?? 0;
+  }
+
+  /**
+   * Bridge time.
+   */
+  public get time(): number {
+    return this._bridge?.time ?? 0;
   }
 
   /**
@@ -65,6 +80,9 @@ export class Engine {
     this._bridge.onEntityCreated.add(this.onEntityCreated.bind(this));
     this._bridge.onEntityUpdated.add(this.onEntityUpdated.bind(this));
     this._bridge.onEntityDeleted.add(this.onEntityDeleted.bind(this));
+
+    // Start updating.
+    this.update(this._bridge.time);
   }
 
   /**
@@ -78,16 +96,33 @@ export class Engine {
 
   /**
    * Engine update tick.
-   * @param dt Delta time.
+   * @param time Client time.
    */
-  private update(dt: number) {
-    // this._time = this._syncTime + dt;
-    this._time = Date.now();
+  private update(time: number) {
+    // Skip if time not established.
+    if (this._previousTime === undefined) {
+      this._previousTime = time;
+      requestAnimationFrame(this.update.bind(this));
+      return;
+    }
 
+    // Delta time.
+    this._deltaTime = time - this._previousTime;
+    this._previousTime = time;
+    this._timeSinceSync += this._deltaTime;
+
+    // Calculate current time.
+    this._time = this._syncTime + this._timeSinceSync;
+
+    // Time updated.
+    this.signals.onTimeUpdated.dispatch();
+
+    // Update views.
     for (const view of this._views.values()) {
       view.update(this._time);
     }
 
+    // Update.
     requestAnimationFrame(this.update.bind(this));
   }
 
@@ -130,11 +165,13 @@ export class Engine {
 
   /**
    * Bridge provided a time sync.
-   * @param currentTime
+   * @param serverTime
    */
-  private onTimeSync(currentTime: number) {
-    console.log('[sync] Time:', currentTime);
-    this._syncTime = currentTime;
+  private onTimeSync(serverTime: number) {
+    const adjustedTime = serverTime + this.getBridge().latency / 2;
+    this._syncTime = adjustedTime;
+    this._timeSinceSync = 0;
+    console.log('[sync]', adjustedTime - this._time);
   }
 
   /**

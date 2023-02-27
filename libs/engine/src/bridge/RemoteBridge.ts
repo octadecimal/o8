@@ -21,6 +21,11 @@ export class RemoteBridge implements IBridge {
 
   private readonly _socket: Socket<any, any>;
 
+  private _pingTime: number = Date.now();
+
+  private _time: number = 0;
+  private _latency: number = 0;
+
   /**
    * Constructor.
    */
@@ -47,8 +52,13 @@ export class RemoteBridge implements IBridge {
       this.onTimeSync.dispatch(time);
     });
 
-    this._socket.on('pong', () => {
-      console.log('[latency]');
+    this._socket.on('pong', (time: number) => {
+      this._time = time;
+      this._latency = Date.now() - this._pingTime;
+      // console.log('[latency]', this._latency);
+      // console.log('[sync]', Date.now() - time);
+
+      this.onTimeSync.dispatch(time);
     });
 
     this._socket.on('create-entity', (entity: IEntity) => {
@@ -66,10 +76,23 @@ export class RemoteBridge implements IBridge {
     this._socket.on('delete-entity', (id: PropertyKey) => {
       this.onEntityDeleted.dispatch(id);
     });
+
+    setInterval(() => {
+      this._pingTime = Date.now();
+      this._socket.emit('ping');
+    }, 1000);
   }
 
   public get connected(): boolean {
     return this._connected;
+  }
+
+  public get time(): number {
+    return this._time;
+  }
+
+  public get latency(): number {
+    return this._latency;
   }
 
   public login(user: string): void {

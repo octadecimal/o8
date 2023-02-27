@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo } from 'react';
 
 interface IGameState {
   connected: boolean;
+  time: number;
+  latency: number;
   selectedEntity: PropertyKey | undefined;
   user: string;
   room: string;
@@ -11,6 +13,8 @@ interface IGameState {
 
 const state = hookstate<IGameState>({
   connected: false,
+  time: 0,
+  latency: 0,
   selectedEntity: undefined,
   user: '',
   room: '',
@@ -28,6 +32,11 @@ export const useEngine = (engine: Engine) => {
       state.connected.set(false);
     });
 
+    // Time updated.
+    const onTimeUpdated = engine.signals.onTimeUpdated.add(() => {
+      state.latency.set(engine.latency);
+    });
+
     // Entity selected.
     const onEntitySelected = engine.signals.onClicked.add(id => {
       state.selectedEntity.set(id);
@@ -37,6 +46,7 @@ export const useEngine = (engine: Engine) => {
     () => {
       engine.signals.onConnected.detach(onConnected);
       engine.signals.onDisconnected.detach(onDisconnected);
+      engine.signals.onTimeUpdated.detach(onTimeUpdated);
       engine.signals.onClicked.detach(onEntitySelected);
     };
   }, []);

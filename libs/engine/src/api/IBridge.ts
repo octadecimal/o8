@@ -12,6 +12,8 @@ export interface IBridge {
   readonly onEntityDeleted: Signal<(id: string) => void>;
 
   readonly connected: boolean;
+  readonly time: number;
+  readonly latency: number;
 
   login(user: string): void;
   changeRoom(room: string): void;

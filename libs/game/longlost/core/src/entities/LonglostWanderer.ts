@@ -92,7 +92,7 @@ export const LonglostWanderer = (): IEntityDefinition<ILonglostEntity, ILonglost
         action.entity.action = {
           type: 'mine',
           start: action.currentTime,
-          duration: 100,
+          duration: 5000,
         };
 
         // Action acquired.

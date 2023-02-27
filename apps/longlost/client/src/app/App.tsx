@@ -37,6 +37,8 @@ export function App(props: IAppProps) {
           <option>test3</option>
           <option>test4</option>
         </select>
+        <span> </span>
+        <span style={{ fontSize: 'small' }}>{state.latency.value + 'ms'}</span>
       </div>
     </div>
   );
