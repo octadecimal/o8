@@ -3,6 +3,7 @@ import invariant from 'ts-invariant';
 import { IBridge } from './api/IBridge';
 import { IEngineConfig } from './api/IEngineConfig';
 import { IEntityViewDefinition } from './api/IEntityViewDefinition';
+import { EngineClock } from './EngineClock';
 import { EntityView } from './entities/EntityView';
 import { Renderer } from './renderer/Renderer';
 import { EngineSignals } from './signals/EngineSignals';
@@ -15,19 +16,13 @@ import { EngineSignals } from './signals/EngineSignals';
 export class Engine {
   public readonly signals: EngineSignals = new EngineSignals();
 
-  private _renderer: Renderer;
+  private _clock: EngineClock = new EngineClock();
   private _bridge: IBridge | undefined;
+  private _renderer: Renderer;
 
   private _views: Map<string, EntityView> = new Map();
   private _entities: Map<PropertyKey, IEntity> = new Map();
   private _viewDefinitions: Map<PropertyKey, IEntityViewDefinition> = new Map();
-
-  private _time: number;
-  private _syncTime: number;
-  private _timeSinceSync: number = 0;
-
-  private _deltaTime: number | undefined;
-  private _previousTime: number | undefined;
 
   /**
    * Constructor.
@@ -35,8 +30,6 @@ export class Engine {
    */
   public constructor(config: IEngineConfig) {
     this._renderer = new Renderer();
-    this._syncTime = Date.now();
-    this._time = Date.now();
 
     // Register entity view definitions.
     for (const entity of config.views) {
@@ -82,6 +75,7 @@ export class Engine {
     this._bridge.onEntityDeleted.add(this.onEntityDeleted.bind(this));
 
     // Start updating.
+    this._clock.start();
     this.update(this._bridge.time);
   }
 
@@ -99,27 +93,15 @@ export class Engine {
    * @param time Client time.
    */
   private update(time: number) {
-    // Skip if time not established.
-    if (this._previousTime === undefined) {
-      this._previousTime = time;
-      requestAnimationFrame(this.update.bind(this));
-      return;
-    }
-
-    // Delta time.
-    this._deltaTime = time - this._previousTime;
-    this._previousTime = time;
-    this._timeSinceSync += this._deltaTime;
-
-    // Calculate current time.
-    this._time = this._syncTime + this._timeSinceSync;
+    // Tick clock.
+    this._clock.tick(time);
 
     // Time updated.
     this.signals.onTimeUpdated.dispatch();
 
     // Update views.
     for (const view of this._views.values()) {
-      view.update(this._time);
+      view.update(this._clock.time);
     }
 
     // Update.
@@ -175,10 +157,7 @@ export class Engine {
    * @param serverTime
    */
   private onTimeSync(serverTime: number) {
-    const adjustedTime = serverTime + this.getBridge().latency / 2;
-    this._syncTime = adjustedTime;
-    this._timeSinceSync = 0;
-    console.log('[sync]', adjustedTime - this._time);
+    this._clock.sync(serverTime, this.getBridge().latency);
   }
 
   /**

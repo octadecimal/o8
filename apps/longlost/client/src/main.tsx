@@ -5,8 +5,8 @@ import * as ReactDOM from 'react-dom/client';
 
 import App from './app/App';
 
-// const endpoint = 'http://localhost:3333';
-const endpoint = 'https://longlost-server.herokuapp.com';
+const endpoint = 'http://localhost:3333';
+// const endpoint = 'https://longlost-server.herokuapp.com';
 
 // Create bridge.
 // const bridge = new StandaloneBridge(configureCore());
