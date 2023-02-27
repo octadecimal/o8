@@ -22,12 +22,12 @@ export class Engine {
   private _entities: Map<PropertyKey, IEntity> = new Map();
   private _viewDefinitions: Map<PropertyKey, IEntityViewDefinition> = new Map();
 
-  private _previousTime: number | undefined;
-  private _deltaTime: number | undefined;
-
-  private _syncTime: number;
   private _time: number;
+  private _syncTime: number;
   private _timeSinceSync: number = 0;
+
+  private _deltaTime: number | undefined;
+  private _previousTime: number | undefined;
 
   /**
    * Constructor.
@@ -126,6 +126,10 @@ export class Engine {
     requestAnimationFrame(this.update.bind(this));
   }
 
+  /**
+   * Deletes an entity by id.
+   * @param id
+   */
   private deleteEntity(id: string): void {
     const view = this._views.get(id);
 
@@ -136,6 +140,9 @@ export class Engine {
     }
   }
 
+  /**
+   * Deletes all entities.
+   */
   private deleteAllEntities(): void {
     for (const id of this._views.keys()) {
       this.deleteEntity(id);
