@@ -76,7 +76,7 @@ export class Engine {
 
     // Start updating.
     this._clock.start();
-    this.update(this._bridge.time);
+    this._clock.onTick.add(time => this.update(time));
   }
 
   /**
@@ -93,9 +93,6 @@ export class Engine {
    * @param time Client time.
    */
   private update(time: number) {
-    // Tick clock.
-    this._clock.tick(time);
-
     // Time updated.
     this.signals.onTimeUpdated.dispatch();
 
@@ -103,9 +100,6 @@ export class Engine {
     for (const view of this._views.values()) {
       view.update(this._clock.time);
     }
-
-    // Update.
-    requestAnimationFrame(this.update.bind(this));
   }
 
   /**
